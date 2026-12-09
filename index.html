@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.8</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.9</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#163147;background:#f0f4f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe9ed;padding:22px max(25px,calc((100vw - 1100px)/2))}.sub{color:#627782;font-size:14px;line-height:1.55}h1{margin:0;font-size:25px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 12px}strong{font-weight:700}main{max-width:1110px;margin:25px auto 55px;padding:0 14px}.card{background:white;border:1px solid #dce5e8;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 9px #17394a07}label{display:block;font-weight:700;font-size:13px;margin:12px 0 7px}input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid #bbcbd2;border-radius:9px;padding:10px 12px;font:14px Arial;color:#17394a;background:#fff;min-width:0}input[type=file]{padding:12px;background:#f9fbfc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pill{color:#178372;font-size:12px;border:1px solid #c4e6db;border-radius:99px;padding:5px 9px;display:inline-block;font-weight:700;background:#f1faf7}button{background:#146d70;color:white;border:0;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;cursor:pointer}button:hover{background:#115a5c}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e8f2f2;color:#14595a}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}td,th{padding:9px 7px;border-bottom:1px solid #e0e7eb;text-align:left;vertical-align:middle}th{background:#eff5f5}td input,td select{padding:7px!important;font-size:12px!important}.scroll{overflow:auto;max-height:520px;border:1px solid #e0e8eb;border-radius:9px}.status{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:12px;background:#eff4f5;white-space:pre-wrap;line-height:1.55}.status.good{background:#e7f7f0;color:#136645}.status.bad{background:#fff1ed;color:#a23821}.good{color:#22805f}.bad{color:#bc562f}#warn{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#855a18;margin-top:10px}footer{text-align:center;margin:30px;font-size:12px;color:#677d85}@media(max-width:650px){.grid,.grid.three{grid-template-columns:1fr}main{margin-top:14px}h1{font-size:20px}}
 
 /* Cadastro de abreviações de funções (sem alterar os quadros V18). */
@@ -13,7 +13,7 @@
 #aliasesDialog .alias-grid button{padding:7px 12px}
 #aliasHint{margin:12px 0;color:#136645;font-size:13px;white-space:pre-wrap}
 @media(max-width:650px){#aliasesDialog .alias-grid{grid-template-columns:1fr 1fr auto}#aliasesDialog .modal-head{padding:15px}}
-</style></head><body><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.8 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style></head><body><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.9 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelLtcat">LTCAT Word aprovado pela Prefeitura (.docx) — modelo de referência</label><input id="modelLtcat" type="file" accept=".docx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT aprovado acima é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div><div><label for="anexos">Anexos opcionais — ART, dosimetrias (várias páginas)</label><input id="anexos" type="file" accept=".png,.jpg,.jpeg,.pdf" multiple><div class="sub">Imagens são inseridas como páginas antes do encerramento. PDFs são mantidos como arquivos anexos no pacote ZIP complementar, pois não podem ser renderizados com segurança sem conversor de PDF.</div></div></div><p class="sub">Selecione o LTCAT aprovado se quiser usar exatamente o seu arquivo como referência de layout, orientações e campos amarelos. Se deixar vazio, será usado o LTCAT da EM Benedito Cleto já incorporado. O Word dos quadros atualizados é obrigatório e independente do LTCAT aprovado. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -595,15 +595,36 @@ async function appendAnnexImages(xml,zip,issues){
  if(pdfs.length)issues.push(`${pdfs.length} PDF(s) preservados no ZIP anexo; o HTML offline não converte PDF em páginas Word. Para anexá-los visualmente, exporte as páginas do PDF em PNG ou JPG e adicione-as neste campo.`);
  zip.file(relPath,ser(rels));zip.file('[Content_Types].xml',ser(ct));return {pdfs,total:imgs.length};
 }
-function updateLegalReferences(xml,pgr,issues){const body=getEls(xml,'body')[0],nodes=[...body.children],heading=nodes.find(n=>n.localName==='p'&&token(pTxt(n)).includes('REFERENCIAS LEGAIS')&&token(pTxt(n)).includes('SUMULAS'));
- if(!heading)return;let items=[];for(let node=heading.nextElementSibling;node&&node.localName!=='sectPr';node=node.nextElementSibling){if(node.localName!=='p')continue;const t=pTxt(node);if(token(t).includes('ENCERRAMENTO'))break;if(/^\s*Lei Municipal n[ºo°.]/i.test(t))items.push(node)}
- if(!items.length){issues.push('Item 15: referências legais não foram localizadas no modelo; conferir manualmente.');return}
- const laws=pgr.unit.laws||[];if(!laws.length){issues.push('Item 15: não identifiquei referências legais no PGR; as do modelo foram mantidas PARA CONFERÊNCIA.');return}
- const sample=items[0].cloneNode(true);for(let i=0;i<laws.length;i++){
-  if(i<items.length)setP(items[i],laws[i]);else{let n=sample.cloneNode(true);setP(n,laws[i]);items[items.length-1].parentNode.insertBefore(n,items[items.length-1].nextSibling);items.push(n)}
+// V19.9: texto de referência aplicável a documentos técnicos; leis COPIADAS do PGR, sem seleção pela biblioteca Word.
+function updateLegalReferences(xml,pgr,issues){
+ const body=getEls(xml,'body')[0];
+ const heading=[...body.children].find(n=>n.localName==='p'&&token(pTxt(n)).includes('REFERENCIAS LEGAIS')&&token(pTxt(n)).includes('SUMULAS'));
+ if(!heading){issues.push('Item 15: seção Referências Legais – Súmulas não localizada no modelo.');return}
+ const paragraphs=[];
+ for(let node=heading.nextElementSibling;node&&node.localName!=='sectPr';node=node.nextElementSibling){
+  if(node.localName!=='p')continue;
+  const t=pTxt(node);if(token(t).includes('ENCERRAMENTO'))break;
+  paragraphs.push(node);
  }
- for(const extra of items.slice(laws.length))extra.remove();
- issues.push('Item 15: referências legais copiadas do PGR; verificar atualização normativa antes da emissão.');
+ const intro=paragraphs.find(n=>token(pTxt(n)).startsWith('AS SUMULAS DE ATRIBUICOES'));
+ const closing=paragraphs.find(n=>token(pTxt(n)).startsWith('A FUNDAMENTACAO LEGAL')||token(pTxt(n)).startsWith('AS LEGISLACOES ACIMA RELACIONADAS'));
+ const items=paragraphs.filter(n=>/^\s*Lei Municipal n[ºo°.]/i.test(pTxt(n)));
+ const opening='As súmulas de atribuições e as descrições das atividades consideradas neste documento técnico (vide item 8) têm como base de referência as legislações municipais que regulamentam os cargos e funções da Prefeitura Municipal de Sorocaba, especialmente:';
+ const ending='A fundamentação legal acima descrita constitui a base documental para a identificação das atribuições dos respectivos cargos e funções, servindo de referência às atividades e condições de trabalho apresentadas neste documento.';
+ if(intro)setP(intro,opening);else issues.push('Item 15: parágrafo introdutório não encontrado no modelo; texto original preservado para conferência.');
+ if(closing)setP(closing,ending);else issues.push('Item 15: parágrafo conclusivo não encontrado no modelo; texto original preservado para conferência.');
+ if(!items.length){issues.push('Item 15: lista de leis não localizada no modelo; conferir manualmente.');return}
+ // A lista legal é a do próprio PGR, mantendo redação, pontuação e ordem, sem extrair leis das súmulas ou da biblioteca.
+ const laws=pgr.unit.laws||[];
+ if(!laws.length){setP(items[0],'[CONFERIR: referências legais não identificadas no PGR desta unidade.]');for(const n of items.slice(1))n.remove();issues.push('ATENÇÃO ITEM 15: o PGR não trouxe lista de referências legais; leis antigas do modelo removidas para evitar inconsistência.');return}
+ const sample=items[0].cloneNode(true);const updated=[];
+ for(let i=0;i<laws.length;i++){
+  let node=items[i];
+  if(!node){node=sample.cloneNode(true);items[items.length-1].parentNode.insertBefore(node,updated[updated.length-1].nextSibling)}
+  setP(node,laws[i]);updated.push(node);
+ }
+ for(const n of items.slice(laws.length))n.remove();
+ issues.push('Item 15: '+laws.length+' referência(s) legal(is) transcrita(s) exatamente do PGR; ver item 8 para as súmulas.');
 }
 function makeTOC(xml){const body=getEls(xml,'body')[0];let sdt=[...body.children].find(x=>x.localName==='sdt'&&/Sumário|Sumario/.test(pTxt(x)));if(!sdt)return false;
  const content=getEls(sdt,'sdtContent')[0];if(!content)return false;
