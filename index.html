@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.7</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.8</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#163147;background:#f0f4f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe9ed;padding:22px max(25px,calc((100vw - 1100px)/2))}.sub{color:#627782;font-size:14px;line-height:1.55}h1{margin:0;font-size:25px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 12px}strong{font-weight:700}main{max-width:1110px;margin:25px auto 55px;padding:0 14px}.card{background:white;border:1px solid #dce5e8;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 9px #17394a07}label{display:block;font-weight:700;font-size:13px;margin:12px 0 7px}input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid #bbcbd2;border-radius:9px;padding:10px 12px;font:14px Arial;color:#17394a;background:#fff;min-width:0}input[type=file]{padding:12px;background:#f9fbfc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pill{color:#178372;font-size:12px;border:1px solid #c4e6db;border-radius:99px;padding:5px 9px;display:inline-block;font-weight:700;background:#f1faf7}button{background:#146d70;color:white;border:0;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;cursor:pointer}button:hover{background:#115a5c}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e8f2f2;color:#14595a}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}td,th{padding:9px 7px;border-bottom:1px solid #e0e7eb;text-align:left;vertical-align:middle}th{background:#eff5f5}td input,td select{padding:7px!important;font-size:12px!important}.scroll{overflow:auto;max-height:520px;border:1px solid #e0e8eb;border-radius:9px}.status{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:12px;background:#eff4f5;white-space:pre-wrap;line-height:1.55}.status.good{background:#e7f7f0;color:#136645}.status.bad{background:#fff1ed;color:#a23821}.good{color:#22805f}.bad{color:#bc562f}#warn{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#855a18;margin-top:10px}footer{text-align:center;margin:30px;font-size:12px;color:#677d85}@media(max-width:650px){.grid,.grid.three{grid-template-columns:1fr}main{margin-top:14px}h1{font-size:20px}}
 
 /* Cadastro de abreviações de funções (sem alterar os quadros V18). */
@@ -13,7 +13,7 @@
 #aliasesDialog .alias-grid button{padding:7px 12px}
 #aliasHint{margin:12px 0;color:#136645;font-size:13px;white-space:pre-wrap}
 @media(max-width:650px){#aliasesDialog .alias-grid{grid-template-columns:1fr 1fr auto}#aliasesDialog .modal-head{padding:15px}}
-</style></head><body><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.7 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style></head><body><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.8 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelLtcat">LTCAT Word aprovado pela Prefeitura (.docx) — modelo de referência</label><input id="modelLtcat" type="file" accept=".docx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT aprovado acima é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div><div><label for="anexos">Anexos opcionais — ART, dosimetrias (várias páginas)</label><input id="anexos" type="file" accept=".png,.jpg,.jpeg,.pdf" multiple><div class="sub">Imagens são inseridas como páginas antes do encerramento. PDFs são mantidos como arquivos anexos no pacote ZIP complementar, pois não podem ser renderizados com segurança sem conversor de PDF.</div></div></div><p class="sub">Selecione o LTCAT aprovado se quiser usar exatamente o seu arquivo como referência de layout, orientações e campos amarelos. Se deixar vazio, será usado o LTCAT da EM Benedito Cleto já incorporado. O Word dos quadros atualizados é obrigatório e independente do LTCAT aprovado. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -22,17 +22,7 @@
 </div>
 <div id="filesStatus" class="sub" role="status" style="margin:0 0 12px;color:#236a6e">Dica: para evitar falhas de permissão, mantenha PGR, Excel e documentos Word em uma pasta local, como Documentos ou Downloads, e selecione-os novamente ao reabrir o HTML.</div><button id="read">Ler PGR e conferir servidores</button><div id="status" class="status">Selecione os arquivos acima para começar.</div></section>
 <section class="card" id="review" hidden><h2>2. Conferência da unidade</h2><div class="grid"><div><label for="nome">Nome da unidade (conforme o PGR; secretaria incluída no nome original)</label><input id="nome" type="text"></div><div><label for="data">Data do encerramento</label><input id="data" type="date"></div><div><label for="endereco">Endereço</label><input id="endereco" type="text"></div><div><label for="bairro">Bairro</label><input id="bairro" type="text"></div><div><label for="cidade">Cidade / UF</label><input id="cidade" type="text"></div><div><label for="art">ART do responsável técnico (conferir)</label><input id="art" type="text" placeholder="Número da ART informado no PGR"></div><div><label>Total de avaliados</label><input type="text" value="Conforme quantidade de servidores válidos do Excel" disabled></div></div><h2 style="margin-top:25px">3. Quadros individuais (V18)</h2><div class="sub">Confira ou corrija função, setor e condição. Os quadros serão selecionados por função e regime; Restrito, Redução, ambos e Designado mantêm as regras do V18. Servidores com condição não avaliada são separados no item 14.</div><div id="count" class="sub" style="margin:11px 0"></div><div id="excelAudit" class="status" style="margin:11px 0" aria-live="polite"></div><div id="gheAudit" class="sub" style="white-space:pre-wrap;margin:11px 0;color:#865b22" aria-live="polite"></div><div class="sub" id="checkModels" style="white-space:pre-wrap;margin:10px 0;color:#31566b" aria-live="polite"></div><div class="scroll"><table><thead><tr><th>#</th><th>Servidor</th><th>Matrícula</th><th>Função</th><th>Setor</th><th>Condição</th><th>Situação</th></tr></thead><tbody id="funcRows"></tbody></table></div><div style="margin:15px 0;font-size:13px">O código eSocial/GFIP e os enquadramentos previdenciários ficam sinalizados para revisão técnica. O PGR isoladamente não comprova exposição especial individual.</div><p class="sub" style="font-size:12px">Os quadros do item 10 usam numeração automática do Word (10.1, 10.2...) e são reconhecidos pelo sumário como Título 2. Para atualizar o sumário completo no Word, use <b>Ctrl+A</b> e <b>F9</b>, escolhendo <b>Atualizar o índice inteiro</b>.</p><button id="generate">Gerar LTCAT completo (.docx)</button><div id="warn"></div></section>
- <section class="card" id="finalizarWord">
- <h2>Finalizar o LTCAT após a conferência no Word</h2>
- <p class="sub">Abra o LTCAT no Microsoft Word, use <strong>Ctrl + A, F9</strong> para atualizar a paginação e o sumário, confira e salve o arquivo. Depois, selecione o Word salvo aqui. O sistema escreve automaticamente o número de folhas por extenso no <strong>feminino</strong> (ex.: 51 — Cinquenta e uma; 52 — Cinquenta e duas) e retira o realce amarelo para deixar o documento final sem marcações.</p>
- <div class="grid">
- <div><label for="wordFinal">LTCAT revisado e salvo no Word (.docx)</label><input type="file" id="wordFinal" accept=".docx"></div>
- <div><label for="paginasRevisao">Número de páginas (somente se o Word não o armazenar)</label><input type="number" id="paginasRevisao" min="1" step="1" placeholder="Detectado automaticamente do Word"></div>
- </div>
- <label style="font-weight:400"><input type="checkbox" id="limparAmarelo" checked> Remover os realces amarelos após a revisão (sem alterar preenchimentos originais das tabelas)</label>
- <button id="btnFinalizar" type="button">Finalizar e baixar Word revisado</button>
- <div id="statusFinalizar" class="status">A versão gerada inicialmente mantém amarelos para conferência. Esta etapa é opcional, para a cópia final após o Word atualizar as páginas.</div>
- </section>
+
  </main><dialog id="aliasesDialog" aria-labelledby="aliasTitle">
 <div class="modal-head"><h2 id="aliasTitle">Abreviações e nomes completos dos cargos</h2><button type="button" id="closeAliases" class="secondary" aria-label="Fechar janela">Fechar</button></div>
 <div class="modal-body">
@@ -892,94 +882,4 @@ $('generate').addEventListener('click',async()=>{try{if(!ST.pgr||!ST.rows.length
  }catch(e){setStatus('ERRO: '+e.message,'bad');console.error(e)}finally{$('generate').disabled=false}});
 
 </script><script>document.getElementById('data').value=new Date().toISOString().slice(0,10)
-// V19.3 — Finalização pontual do encerramento: preserva campos de
-// NUMPAGES e layout aprovado; só ajusta CardText masculino para feminino
-// após o Microsoft Word atualizar o documento, e limpa realce de revisão.
-function porExtensoFeminino(numero){
- const unidade=['zero','uma','duas','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
- const dezenas=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
- const centenas=['','cento','duzentas','trezentas','quatrocentas','quinhentas','seiscentas','setecentas','oitocentas','novecentas'];
- function ate999(n){
-  if(n<20)return unidade[n];
-  if(n<100){const d=Math.floor(n/10),r=n%10;return dezenas[d]+(r?' e '+unidade[r]:'')}
-  if(n===100)return 'cem';
-  const c=Math.floor(n/100),r=n%100;return centenas[c]+(r?' e '+ate999(r):'');
- }
- if(!Number.isInteger(numero)||numero<1||numero>999999)throw Error('Quantidade fora do intervalo de 1 a 999.999 folhas.');
- let texto;if(numero<1000)texto=ate999(numero);
- else{const mil=Math.floor(numero/1000),r=numero%1000;
-  const unidadeMasc=['','um','dois','três','quatro','cinco','seis','sete','oito','nove'];
-  const milhares=mil===1?'mil':mil<10?unidadeMasc[mil]+' mil':ate999(mil).replace(/\buma\b/g,'um').replace(/\bduas\b/g,'dois').replace(/\bduzentas\b/g,'duzentos').replace(/\btrezentas\b/g,'trezentos').replace(/\bquatrocentas\b/g,'quatrocentos').replace(/\bquinhentas\b/g,'quinhentos').replace(/\bseiscentas\b/g,'seiscentos').replace(/\bsetecentas\b/g,'setecentos').replace(/\boitocentas\b/g,'oitocentos').replace(/\bnovecentas\b/g,'novecentos')+' mil';
-  texto=milhares+(r?(r<100||r%100===0?' e ':' ')+ate999(r):'');
- }
- return texto.charAt(0).toLocaleUpperCase('pt-BR')+texto.slice(1);
-}
-function executarBaixar(blob,nome){
- const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=nome;
- document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),25000);
-}
-$('btnFinalizar').addEventListener('click',async()=>{
- const st=$('statusFinalizar');st.className='status';st.textContent='Conferindo as páginas do Word salvo...';
- try{
-  const arquivo=$('wordFinal').files[0];if(!arquivo)throw Error('Selecione o LTCAT que foi atualizado e salvo no Word.');
-  const zip=await JSZip.loadAsync(await readFileBytes(arquivo,'LTCAT revisado'));
-  const docPart=zip.file('word/document.xml');if(!docPart)throw Error('Arquivo Word sem word/document.xml.');
-  const xml=parse(await docPart.async('string'));
-  let paginasApp=null;
-  if(zip.file('docProps/app.xml')){
-   const app=parse(await zip.file('docProps/app.xml').async('string'));
-   const el=[...app.getElementsByTagName('*')].find(x=>x.localName==='Pages');
-   const v=Number(el?.textContent);if(Number.isSafeInteger(v)&&v>0)paginasApp=v;
-  }
-  const fechamento=getEls(xml,'p').find(p=>/encerrando-se\s+em/i.test(pTxt(p)));
-  if(!fechamento)throw Error('Não localizei a redação "encerrando-se em" no item 16.');
-  const campos=kids(fechamento,'fldSimple');
-  const numerico=campos.find(x=>/\bNUMPAGES\b/i.test(attr(x,'instr')||'')&&!/CardText/i.test(attr(x,'instr')||''));
-  const extenso=campos.find(x=>/\bNUMPAGES\b/i.test(attr(x,'instr')||'')&&/CardText/i.test(attr(x,'instr')||''));
-  // Após Ctrl+A, F9 e Salvar, o Word pode converter os campos fldSimple em
-  // fldChar complexos. O texto exibido "encerrando-se em 52 (...)" é a fonte
-  // da contagem, inclusive para esses campos complexos; nunca confiar só no
-  // metadado <Pages>, que pode permanecer desatualizado (=1).
-  const textoFechamento=pTxt(fechamento);
-  const valorExibido=textoFechamento.match(/encerrando-se\s+em\s*(\d{1,6})\s*\(/i);
-  const valorCampo=numerico?Number(pTxt(numerico).trim()):NaN;
-  const cacheNumerico=valorExibido?Number(valorExibido[1]):valorCampo;
-  const numeroInformado=Number($('paginasRevisao').value);
-  const digitado=$('paginasRevisao').value.trim()!=='';
-  if(digitado&&(!Number.isSafeInteger(numeroInformado)||numeroInformado<1))throw Error('O número de páginas informado precisa ser um inteiro positivo.');
-  const total=digitado?numeroInformado:cacheNumerico;
-  if(!Number.isSafeInteger(total)||total<=0)throw Error('O número de folhas do campo NUMPAGES ainda não foi atualizado no Word. Abra o LTCAT no Word, Ctrl+A, F9, salve e selecione-o novamente. Use o campo opcional somente se o Word não fornecer essa contagem.');
-  if(!digitado&&paginasApp&&paginasApp>1&&paginasApp!==total)st.textContent=`Aviso: o Word registra ${total} folhas no encerramento e ${paginasApp} nos metadados. Será usada a contagem do ENCERRAMENTO (${total}).`;
-  const porExtenso=porExtensoFeminino(total);
-  const r=closingRun(xml,porExtenso,{yellow:!$('limparAmarelo').checked});
-  if(extenso){
-   fechamento.replaceChild(r,extenso);
-  }else{
-   // Campo Word convertido em complexo: substituir somente o conteúdo que
-   // está ENTRE os parênteses, sem tocar no campo NUMPAGES numérico.
-   const filhos=[...fechamento.children];
-   const abre=filhos.findIndex(ch=>ch.localName==='r'&&/\(\s*$/.test(pTxt(ch).trim()));
-   const fecha=filhos.findIndex((ch,i)=>i>abre&&ch.localName==='r'&&/^\s*\)/.test(pTxt(ch).trim()));
-   if(abre<0||fecha<=abre+1)throw Error('A redação do número por extenso mudou no Word. Não alterei o documento: revise os parênteses do encerramento.');
-   for(const ch of filhos.slice(abre+1,fecha))ch.remove();
-   fechamento.insertBefore(r,filhos[fecha]);
-  }
-  // O valor numérico continua sendo um campo NUMPAGES atualizável do Word.
-  if($('limparAmarelo').checked){
-   for(const nome of Object.keys(zip.files).filter(n=>/^word\/(document|header\d*|footer\d*)\.xml$/.test(n))){
-    const doc=nome==='word/document.xml'?xml:parse(await zip.file(nome).async('string'));
-    for(const node of getEls(doc,'highlight')){if(/^(yellow|FFFF00)$/i.test(attr(node,'val')||''))node.remove()}
-    // Apenas sombreamento AMARELO de texto, sem mexer no preenchimento das células.
-    for(const rpr of getEls(doc,'rPr'))for(const ch of kids(rpr,'shd')){
-     if(/^(FFFF00|FF0|YELLOW)$/i.test(attr(ch,'fill')||''))ch.remove();
-    }
-    zip.file(nome,ser(doc));
-   }
-  }else zip.file('word/document.xml',ser(xml));
-  const out=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-  executarBaixar(out,arquivo.name.replace(/\.docx$/i,'')+' - FINALIZADO.docx');
-  st.className='status good';st.textContent=`Conferido: ${total} (${porExtenso}) folhas. O campo numérico NUMPAGES foi preservado.${$('limparAmarelo').checked?' Realces amarelos removidos.':''} Se editar a paginação novamente, refaça esta finalização.`;
- }catch(e){st.className='status bad';st.textContent='ERRO: '+(e.message||String(e));}
-});
-
 </script></body></html>
