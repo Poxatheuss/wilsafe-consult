@@ -66,7 +66,7 @@ function findMeta(pgr){let unit={},company={},ghe=null;for(const t of tbls(pgr))
 function riskSignals(xml){let hits=[];const riskwords=['INFLAMAVEIS','EXPLOSIVOS','ENERGIA ELETRICA','ELETRICIDADE','RADIAÇÕES IONIZANTES','RADIAÇOES IONIZANTES','RADIAÇÃO IONIZANTE','ARMA DE FOGO','SEGURANCA PATRIMONIAL','MOTOCICLETA'];for(const t of tbls(xml)){const rr=rws(t);if(rr.length<10)continue;let head=normalize(cellTexts(rr[0]).join(' '));if(!head.includes('SETOR'))continue;let role=cellTexts(rr[1]).slice(1).find(x=>x.trim())||'';for(const r of rr){const cells=cellTexts(r),whole=normalize(cells.slice(0,4).join(' '));for(const word of riskwords)if(whole.includes(normalize(word))&&!hits.some(x=>x.role===role&&x.word===word))hits.push({role,word});}}
  return hits;}
 function dateIso(s){const m=(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''}
-function dateHuman(s){const m=(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];const mm=+m[2];return {day:+m[3],month:months[mm-1],year:+m[1]}}
+function dateHuman(s){const m=(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];const mm=+m[2];return {day:m[3],month:months[mm-1],year:+m[1]}}
 function outputMessage(s,error=false){$('messages').textContent=s;$('messages').className='status '+(error?'error':'')}
 function displayPreview(){const body=$('roleBody');body.textContent='';for(let i=0;i<editorRoles.length;i++){let r=editorRoles[i],tr=document.createElement('tr');for(const val of [r.sector,r.role]){let td=document.createElement('td');td.textContent=val;tr.append(td)}const td=document.createElement('td');const inp=document.createElement('input');inp.type='number';inp.min='0';inp.step='1';inp.value=r.count;inp.setAttribute('aria-label','Quantidade de '+r.role);inp.addEventListener('input',()=>{r.count=inp.value===''?null:+inp.value;updateTotal()});td.append(inp);tr.append(td);const ev=document.createElement('td');ev.textContent='Não perigosa (após validação técnica)';tr.append(ev);body.append(tr)}updateTotal();}
 function updateTotal(){const vals=editorRoles.map(x=>x.count);$('total').value=vals.some(x=>x===null)?'PENDENTE':vals.reduce((a,b)=>a+b,0)}
@@ -83,8 +83,43 @@ function fillItem5(xml,roles){const table=tbls(xml).find(t=>{const a=cellTexts(r
 function normalizeItem5ToConclusion(xml){const body=xml.getElementsByTagNameNS(W,'body')[0],parts=[...body.children];const table=parts.find(x=>x.localName==='tbl'&&rws(x)[0]&&normalize(cellTexts(rws(x)[0])[0])==='SETOR'&&normalize(cellTexts(rws(x)[0])[1])==='CARGO OU FUNCAO');const heading=parts.find(x=>x.localName==='p'&&normalize(txt(x))==='CONCLUSAO');if(!table||!heading)throw Error('Separação entre itens 5 e 6 não encontrada.');let start=parts.indexOf(table),end=parts.indexOf(heading);for(const n of parts.slice(start+1,end))if(n.localName==='p'&&!txt(n).trim()&&!n.getElementsByTagNameNS(W,'sectPr').length)n.remove();let pp=children(heading,'pPr')[0];if(!pp){pp=el(xml,'pPr');heading.insertBefore(pp,heading.firstChild)}let pb=children(pp,'pageBreakBefore')[0];if(!pb){pb=el(xml,'pageBreakBefore');pp.append(pb)}pb.setAttributeNS(W,'w:val','1');}
 function monthInfo(date){let parts=dateHuman(date);if(!parts)throw Error('Preencha uma data de emissão válida.');return parts}
 function replacePageCountText(p){const val=txt(p);const updated=val.replace(/encerrando-se\s+em\s+\d+\s*\([^)]+\)\s+folhas/i,'encerrando-se em [ATUALIZAR NÚMERO DE FOLHAS] folhas');if(updated===val)throw Error('Texto de contagem de folhas não localizado no encerramento.');setPara(p,updated)}
-function monthDates(xml, human, name){const ps=[...xml.getElementsByTagNameNS(W,'p')];const para=ps.find(x=>normalize(txt(x)).startsWith('ESTE LAUDO TECNICO DE CARATER INDIVIDUAL'));if(!para)throw Error('Parágrafo de encerramento não encontrado.');let t=txt(para);t=t.replace(/no mês de\s+[a-zç]+\s+de\s+20\d{2}/i,`no mês de ${human.month} de ${human.year}`);t=t.replace(/encerrando-se\s+em\s+\d+\s*\([^)]+\)\s+folhas/i,'encerrando-se em [ATUALIZAR NÚMERO DE FOLHAS] folhas');setPara(para,t);
- const dateP=ps.find(x=>/Sorocaba,\s*0?8\s+de\s+agosto\s+de\s+2026/i.test(txt(x)));if(!dateP)throw Error('Data de encerramento no modelo não localizada.');setPara(dateP,`Sorocaba, ${human.day} de ${human.month} de ${human.year}.`)}
+function fieldRunWord(xml,kind,text,highlight=true){
+ const r=el(xml,'r'),rp=el(xml,'rPr'),fonts=el(xml,'rFonts');
+ ['ascii','hAnsi','eastAsia'].forEach(k=>fonts.setAttributeNS(W,'w:'+k,'Arial'));
+ rp.append(fonts);
+ if(highlight){const h=el(xml,'highlight');h.setAttributeNS(W,'w:val','yellow');rp.append(h)}
+ r.append(rp);
+ if(kind==='begin'||kind==='separate'||kind==='end'){const fld=el(xml,'fldChar');fld.setAttributeNS(W,'w:fldCharType',kind);r.append(fld)}
+ else if(kind==='instr'){const ins=el(xml,'instrText');ins.setAttribute('xml:space','preserve');ins.textContent=text;r.append(ins)}
+ else {const t=el(xml,'t');t.setAttribute('xml:space','preserve');t.textContent=text;r.append(t)}
+ return r;
+}
+function insertWordFieldWord(para,xml,instruction){
+ para.append(fieldRunWord(xml,'begin','',true));
+ para.append(fieldRunWord(xml,'instr',' '+instruction+' ',true));
+ para.append(fieldRunWord(xml,'separate','',true));
+ para.append(fieldRunWord(xml,'text','atualizar',true));
+ para.append(fieldRunWord(xml,'end','',true));
+}
+function monthDates(xml,human,name){
+ const ps=[...xml.getElementsByTagNameNS(W,'p')],para=ps.find(x=>normalize(txt(x)).startsWith('ESTE LAUDO TECNICO DE CARATER INDIVIDUAL'));
+ if(!para)throw Error('Parágrafo de encerramento não encontrado.');
+ const t=txt(para).replace(/no mês de\s+[a-zçáàãéêíóú]+\s+de\s+20\d{2}/i,'no mês de '+human.month+' de '+human.year);
+ const m=/(encerrando-se\s+em\s*)(?:\d+\s*\([^)]+\)|\[ATUALIZAR NÚMERO DE FOLHAS\])(\s+folhas?)/i.exec(t);
+ if(!m)throw Error('Quantidade de folhas não localizada no encerramento do Word aprovado.');
+ const first=t.slice(0,m.index+m[1].length),last=m[2]+t.slice(m.index+m[0].length);
+ const editor=replaceParaRuns(para);if(!editor)throw Error('Não foi possível atualizar o encerramento.');
+ editor.append(editor.run(first,false));
+ insertWordFieldWord(para,xml,'NUMPAGES');
+ const open=editor.run(' (',false),close=editor.run(')',false);
+ for(const run of [open,close]){let pr=children(run,'rPr')[0]||run.insertBefore(el(xml,'rPr'),run.firstChild);let h=el(xml,'highlight');h.setAttributeNS(W,'w:val','yellow');pr.append(h)}
+ para.append(open);
+ insertWordFieldWord(para,xml,'NUMPAGES \\* CardText');
+ para.append(close,editor.run(last,false));
+ const dateP=ps.find(x=>/^Sorocaba,\s*\d{1,2}\s+de\s+[a-záàçãéêíóú]+\s+de\s+\d{4}/i.test(txt(x).trim()));
+ if(!dateP)throw Error('Data de encerramento do modelo não localizada.');
+ setPara(dateP,'Sorocaba, '+human.day+' de '+human.month+' de '+human.year+'.');
+}
 function removeStaleHighlight(xml){ // O destaque amarelo de revisão é apenas marcação do modelo, não deve aparecer na emissão.
  for(const h of [...xml.getElementsByTagNameNS(W,'highlight')]){if(attr(h,'val').toLowerCase()==='yellow'||attr(h,'val')==='')h.remove();}}
 async function getArtFromPgr(zip){const keys=Object.keys(zip.files).filter(x=>/^word\/footer\d+\.xml$/.test(x));for(const k of keys){const d=parser(await zip.file(k).async('string')),m=txt(d).match(/ART\s*:\s*(\d{10,16})/i);if(m)return m[1]}return null}
@@ -96,7 +131,7 @@ $('generate').addEventListener('click',async()=>{try{if(!info||!inputZip)throw E
  const pgrArt=await getArtFromPgr(inputZip);const modelBytes=base64ToBytes($('templateData').textContent);const zip=await JSZip.loadAsync(modelBytes);const modelArt=await getArtFromTemplate(zip);if(!pgrArt||!modelArt||pgrArt!==modelArt)throw Error('A ART do PGR ('+(pgrArt||'ausente')+') não corresponde à ART anexada ao modelo ('+(modelArt||'ausente')+'). Para evitar reutilizar uma ART incorreta, esta versão bloqueia a emissão.');
  const word=zip.file('word/document.xml');const xml=parser(await word.async('string'));const ps=[...xml.getElementsByTagNameNS(W,'p')];let cover=ps.find(p=>normalize(txt(p))==='CEI 20 VICTORIA SALUS LARA SEDU');if(!cover)throw Error('Título da capa do modelo não localizado.');setPara(cover,name.toUpperCase());const year=ps.find(p=>/^20\d{2}$/.test(txt(p).trim()));if(year)setPara(year,String(human.year));
  const id=tbls(xml)[0];for(const row of rws(id)){const label=normalize(cellTexts(row)[0]);if(label==='RAZAO SOCIAL')setCell(row,1,'MUNICÍPIO DE SOROCABA – '+name);else if(label==='ENDERECO')setCell(row,1,address);else if(label==='BAIRRO')setCell(row,1,district);else if(label.includes('CIDADE'))setCell(row,1,city);else if(label.includes('NUMERO DE SERVIDORES'))setCell(row,1,String(total).padStart(2,'0'))}
- const n=fillItem5(xml,editorRoles);normalizeItem5ToConclusion(xml);setConclusion(xml,name);monthDates(xml,human,name);removeStaleHighlight(xml);patchIndentAndFontHeading(xml);zip.file('word/document.xml',xmlString(xml));await refreshFields(zip);
- const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Laudo de Periculosidade - '+name.replace(/[\\/:*?"<>|]/g,'')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);outputMessage('Word gerado: '+n+' cargos, '+total+' servidores.\nAtualize o sumário no Word (Ctrl+A, F9). No encerramento, atualize o total de folhas. Confira ART, assinaturas e a avaliação técnica antes do envio.');
+ const n=fillItem5(xml,editorRoles);normalizeItem5ToConclusion(xml);setConclusion(xml,name);removeStaleHighlight(xml);monthDates(xml,human,name);patchIndentAndFontHeading(xml);zip.file('word/document.xml',xmlString(xml));await refreshFields(zip);
+ const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Laudo de Periculosidade - '+name.replace(/[\\/:*?"<>|]/g,'')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);outputMessage('Word gerado: '+n+' cargos, '+total+' servidores.\nAtualize o sumário no Word (Ctrl+A, F9). A quantidade de folhas do encerramento é automática (NUMPAGES). Pressione Ctrl+A e F9 no Word e confira o valor por extenso destacado em amarelo. Confira ART, assinaturas e a avaliação técnica antes do envio.');
  }catch(e){outputMessage('ERRO: '+e.message,true);console.error(e)}});
 </script></body></html>
