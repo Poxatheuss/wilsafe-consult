@@ -139,7 +139,45 @@ async function generateBlob(){gather();const records=eligible(),date=$('date').v
  return{blob:await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6},mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name:'PCA - '+unit.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').trim()+'.docx'};
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-$('read').onclick=async()=>{const btn=$('read');btn.disabled=true;$('review').classList.add('hidden');try{if(!$('pgr').files[0])throw Error('Selecione o PGR em Word.');if(!$('pdfs').files.length)throw Error('Selecione pelo menos uma dosimetria em PDF.');status('Lendo o PGR…');state.pgr=await parsePGR($('pgr').files[0]);state.records=state.pgr.records;state.model=$('model').files[0]?await $('model').files[0].arrayBuffer():null;state.dos=[];for(const file of $('pdfs').files){status('Lendo '+file.name+'…');state.dos.push(await parsePDF(file))}draw();status('Documentos lidos. Confira os campos abaixo antes de gerar.');}catch(e){status(e.message||String(e),true)}finally{btn.disabled=false}};
+// A copia local em memoria impede que o processamento dependa novamente do arquivo externo.
+async function copiarArquivoSelecionado(file,tipo){
+ if(!file)throw Error('Selecione o arquivo '+tipo+'.');
+ try{
+  const dados=await file.arrayBuffer();
+  if(!dados.byteLength)throw Error('O arquivo esta vazio.');
+  return {dados,arquivo:new File([dados],file.name,{type:file.type||'application/octet-stream'})};
+ }catch(err){
+  throw Error('Nao foi possivel acessar '+tipo+' "'+file.name+'". Se estiver no servidor, Drive, OneDrive ou pasta de rede, salve uma copia no computador e selecione novamente. Detalhe: '+(err?.message||String(err)));
+ }
+}
+$('read').onclick=async()=>{
+ const btn=$('read');btn.disabled=true;$('review').classList.add('hidden');
+ try{
+  const pgrSelecionado=$('pgr').files[0],pdfsSelecionados=Array.from($('pdfs').files),modeloSelecionado=$('model').files[0];
+  if(!pgrSelecionado)throw Error('Selecione o PGR em Word.');
+  if(!pdfsSelecionados.length)throw Error('Selecione pelo menos uma dosimetria em PDF.');
+  status('Verificando acesso ao PGR '+pgrSelecionado.name+'...');
+  const pgr=await copiarArquivoSelecionado(pgrSelecionado,'ao PGR');
+  status('Interpretando o PGR...');
+  const pgrLido=await parsePGR(pgr.arquivo);
+  let modelo=null;
+  if(modeloSelecionado){
+   status('Verificando acesso ao modelo '+modeloSelecionado.name+'...');
+   modelo=(await copiarArquivoSelecionado(modeloSelecionado,'ao modelo PCA')).dados;
+  }
+  const dosimetrias=[];
+  for(const file of pdfsSelecionados){
+   status('Verificando acesso a dosimetria '+file.name+'...');
+   const copia=await copiarArquivoSelecionado(file,'a dosimetria');
+   status('Lendo dosimetria '+file.name+'...');
+   try{dosimetrias.push(await parsePDF(copia.arquivo))}
+   catch(err){throw Error('Erro ao interpretar a dosimetria "'+file.name+'": '+(err?.message||String(err)))}
+  }
+  state.pgr=pgrLido;state.records=pgrLido.records;state.model=modelo;state.dos=dosimetrias;
+  draw();status('Documentos lidos. Confira os campos abaixo antes de gerar.');
+ }catch(err){status(err?.message||String(err),true)}
+ finally{btn.disabled=false}
+};
 $('review').addEventListener('input',e=>{if(e.target.id!=='restoreData')refresh()});$('review').addEventListener('change',e=>{if(e.target.id!=='restoreData')refresh()});
 $('generate').onclick=async()=>{const b=$('generate');b.disabled=true;try{$('result').textContent='Gerando Word…';const out=await generateBlob();download(out.blob,out.name);$('result').textContent='Word gerado: '+out.name;$('result').className='ok'}catch(e){$('result').textContent=e.message||String(e);$('result').className='error'}finally{b.disabled=false}};
 $('saveData').onclick=()=>{gather();download(new Blob([JSON.stringify({version:1,pgr:state.pgr,records:state.records,dos:state.dos,date:$('date').value},null,2)],{type:'application/json'}),'Conferencia_PCA.json')};
