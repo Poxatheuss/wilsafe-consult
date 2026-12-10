@@ -1,1 +1,1372 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regras dos Geradores | BMF</title><style>body{font:15px Arial,sans-serif;background:#f1f5f5;margin:0;color:#213941}main{max-width:1120px;margin:30px auto;padding:0 18px 70px}.nav{background:#103b43;color:white;padding:15px;display:flex;gap:15px;flex-wrap:wrap;font-weight:bold}.nav a{color:white}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0}.tabs a{padding:10px 14px;border-radius:7px;background:white;color:#086a4c;text-decoration:none;border:1px solid #d5e1e2;font-weight:700}.section{background:white;border:1px solid #d6e1e2;border-radius:12px;padding:26px;margin:24px 0;scroll-margin-top:90px}.section h2{margin-top:0;font-size:23px}.count{font-size:12px;color:#557279;padding-bottom:10px}.rule{border-top:1px solid #e8efef;padding:13px 0}.rule p{margin:6px 0;color:#4b636d;line-height:1.65}.src{color:#086a4c;font-weight:700}.note{background:#fff;border:1px solid #d7e3e3;border-radius:9px;padding:17px;line-height:1.65}.subtitle{color:#5b747b;line-height:1.65}</style></head><body><nav class="nav"><a href="./painel.html">Painel</a><a href="./index.html">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html" aria-current="page">Regras</a></nav><main><h1>Manual de regras dos geradores SST</h1><p class="subtitle">Todas as regras operacionais documentadas, separadas por gerador e com acesso ao código-fonte. Última atualização deste manual: 10/12/2026. O código vinculado é a referência integral para detalhes de implementação e exceções não descritos aqui.</p><div class="tabs"><a href="#gerais">Regras gerais</a><a href="#ltcat">LTCAT — V19.9</a><a href="#insalubridade">Insalubridade</a><a href="#periculosidade">Periculosidade</a><a href="#pca">PCA — Conservação Auditiva</a></div><section id="gerais" class="section"><h2>Regras gerais</h2><div class="count">10 regras documentadas</div><div class="rule"><strong>1. PGR como fonte de dados</strong><p>Todos os dados específicos da unidade são extraídos do PGR, principalmente GHE e inventário de riscos do item 18; o Word modelo define apenas a estrutura e formatação.</p></div><div class="rule"><strong>2. Ordem e composição dos quadros</strong><p>Setores e funções seguem a mesma sequência do GHE/PGR; não podem permanecer funções, quantidades, medições ou nomes de uma unidade-modelo.</p></div><div class="rule"><strong>3. Funcionários</strong><p>Somar quantidades do GHE, conservar vínculos CLT, estatutários, restrições, designações e outros regimes, sem suprimir funções por terem nomes similares.</p></div><div class="rule"><strong>4. Súmulas e observações</strong><p>Copiar atribuições e leis do PGR; observações de servidor restrito são posicionadas após linha em branco e em negrito, quando aplicável.</p></div><div class="rule"><strong>5. Formatação</strong><p>Manter capa, logotipos, bordas, fontes, cores, quebra e orientação de seções, índices, cabeçalhos, rodapés, assinaturas e estilos do modelo aprovado.</p></div><div class="rule"><strong>6. Numeração e data</strong><p>Dia da data do encerramento sempre em dois dígitos (06, 07, 08, 09, 10 etc.), mês por extenso e ano coerente com a emissão.</p></div><div class="rule"><strong>7. Paginação automática</strong><p>No encerramento, substituir total fixo por campos NUMPAGES; a quantidade por extenso utiliza NUMPAGES com CardText. Destacar para revisão em amarelo e atualizar no Word por Ctrl+A → F9.</p></div><div class="rule"><strong>8. Revisão técnica</strong><p>Ruído, enquadramento, EPI, CAs, medições e validade dos certificados exigem conferência; não presumir neutralização, insalubridade, periculosidade ou aposentadoria especial.</p></div><div class="rule"><strong>9. Arquivo final</strong><p>Gerar .docx editável e nomear com o nome da unidade obtido do PGR. Não acrescentar secretaria fixa a unidades de outras secretarias.</p></div><div class="rule"><strong>10. Publicação e privacidade</strong><p>O GitHub hospeda os programas. Não enviar documentos pessoais, médicos e PGRs sigilosos ao repositório público; a importação de arquivos é feita na interface do navegador.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/tree/main" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="ltcat" class="section"><h2>LTCAT — V19.9</h2><div class="count">13 regras documentadas</div><div class="rule"><strong>1. Importações</strong><p>PGR .docx, relação individual de servidores do Excel .xlsx, LTCAT aprovado .docx como referência e biblioteca Word V18 de quadros atualizáveis obrigatória.</p></div><div class="rule"><strong>2. Biblioteca dos quadros</strong><p>Os quadros do reconhecimento são obtidos da biblioteca V18, não do Word-modelo. É obrigatório identificar o quadro correto por cargo, regime, código, abreviação e súmula.</p></div><div class="rule"><strong>3. GHE e quantidade</strong><p>Conferir cargos e contagens entre GHE, planilha e biblioteca; não inventar cargos nem somar erroneamente variantes.</p></div><div class="rule"><strong>4. Quadros por função</strong><p>Preencher avaliação ambiental, metodologia, EPI/CA e dados ocupacionais de acordo com o quadro da função no PGR.</p></div><div class="rule"><strong>5. Métodos e equipamentos para todas as funções</strong><p>A seção Métodos percorre todas as funções do inventário PGR com dosimetria ou leitura instantânea; não restringir aos Inspetores de Alunos.</p></div><div class="rule"><strong>6. Dosimetria</strong><p>Seja abaixo ou acima de 80 dB(A), redigir texto com nome da função, fabricante, modelo, número de série do dosímetro e [CONFERIR CERTIFICADO] em amarelo.</p></div><div class="rule"><strong>7. Leitura pontual</strong><p>Para leitura instantânea, registrar metodologia real e intensidade. Acima de 80 dB(A), recomendar dosimetria em jornada representativa; não afirmar que foi realizada.</p></div><div class="rule"><strong>8. Ruído e risco previdenciário</strong><p>Critérios previdenciários são próprios do LTCAT. Não copiar automaticamente a conclusão de insalubridade ou fazer equiparação entre NA e limite de tolerância.</p></div><div class="rule"><strong>9. eSocial Tabela 24</strong><p>Respeitar código aplicável e as condições V18 definidas, inclusive tratamentos especiais para leitura instantânea acima de 80 e até 85 dB(A).</p></div><div class="rule"><strong>10. EPI por setor</strong><p>Incluir proteção individual conforme o PGR no item 12 e CA quando disponível. Não presumir eficácia sem registros de uso, treinamento e entrega.</p></div><div class="rule"><strong>11. Conclusão e não avaliados</strong><p>Itens 13 e 14 seguem o LTCAT e referências previdenciárias, mantendo redação e os subtítulos próprios do modelo.</p></div><div class="rule"><strong>12. Sumário e anexos</strong><p>Atualizar índice, páginas e seções; anexos PNG/JPG podem entrar no Word, PDFs podem acompanhar pacote separado conforme suporte do gerador.</p></div><div class="rule"><strong>13. Encerramento</strong><p>A data selecionada define mês/ano e o dia em dois dígitos. Quantidade de folhas e extenso por campos automáticos NUMPAGES/CardText com revisão amarela.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="insalubridade" class="section"><h2>Insalubridade</h2><div class="count">14 regras documentadas</div><div class="rule"><strong>1. Modelo aprovado</strong><p>O documento Word aprovado pela Prefeitura serve só para o aspecto visual, com sua capa e quadros; informações variáveis vêm exclusivamente do PGR.</p></div><div class="rule"><strong>2. Item 6</strong><p>Recriar setores, funções, quantidades e súmulas conforme GHE e item 18. Observações/restrições ficam após linha em branco e em negrito.</p></div><div class="rule"><strong>3. Item 7</strong><p>Quadros organizados por setor na mesma ordem do PGR e com todas as funções daquele setor; títulos 7.1, 7.2 etc. em Arial 12, negrito e sem numeração duplicada.</p></div><div class="rule"><strong>4. Quais funções possuem ruído</strong><p>Avaliar todas as funções do item 18 e não apenas Inspetores; extrair intensidade, fonte, tipo e metodologia, EPI identificado e respectivo CA.</p></div><div class="rule"><strong>5. Metodologia da leitura instantânea</strong><p>Quando o inventário informar Leitura instantânea, utilizar 'Leitura pontual' na metodologia do quadro e não fingir que houve dosimetria.</p></div><div class="rule"><strong>6. Item 8: ausência de ruído</strong><p>Quando não houver necessidade de avaliação, usar texto-padrão dos riscos analisados apenas se coerente com os agentes físicos, químicos e biológicos existentes.</p></div><div class="rule"><strong>7. Item 8: leitura instantânea abaixo de 80</strong><p>Usar: 'Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual não se identificou a necessidade de avaliação dos riscos físicos, químicos e biológicos neste documento.'</p></div><div class="rule"><strong>8. Item 8: leitura acima de 80</strong><p>Informar avaliação pontual superior ao nível de ação, com recomendação de dosimetria durante jornada representativa, sem declarar exposição diária por simples leitura instantânea.</p></div><div class="rule"><strong>9. Item 8: dosimetria</strong><p>Para qualquer função e qualquer resultado de dosimetria: 'Para o cargo [FUNÇÃO] foi realizada Dosimetria, sendo utilizado o equipamento [FABRICANTE], modelo [MODELO], número de série [SÉRIE], Certificado de Calibração nº [CONFERIR CERTIFICADO].'</p></div><div class="rule"><strong>10. Item 8: demais cargos</strong><p>Acrescentar, quando cabível, o parágrafo de demais cargos com riscos do PGR que não exigiram avaliação de ruído, químicos ou biológicos. Ambos os parágrafos ficam destacados em amarelo.</p></div><div class="rule"><strong>11. Item 9</strong><p>Nome da unidade em negrito; a alínea 9.1(a) utiliza texto coerente com leitura abaixo de 80, leitura acima do nível de ação, dosimetria e avaliação do Anexo I da NR-15.</p></div><div class="rule"><strong>12. Neutralização por EPI</strong><p>Parecer especial só pode ser selecionado após confirmação técnica de exposição acima do limite pertinente e neutralização efetiva pelo EPI; identificação de Plug/CA isolada não basta.</p></div><div class="rule"><strong>13. Item 10</strong><p>Referências legais das súmulas acompanhando o PGR. Não manter legislação antiga por estar no modelo Word.</p></div><div class="rule"><strong>14. Encerramento</strong><p>Data com dois dígitos, mês por extenso; número de folhas NUMPAGES e extenso CardText, marcados em amarelo. Nome automático: 'Laudo de Insalubridade - [Unidade do PGR].docx'.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/insalubridade/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="periculosidade" class="section"><h2>Periculosidade</h2><div class="count">9 regras documentadas</div><div class="rule"><strong>1. Escopo</strong><p>O programa publicado é para unidades sem caracterização de periculosidade; situações perigosas requerem outra análise, não a conclusão padrão.</p></div><div class="rule"><strong>2. Importação</strong><p>PGR Word fornece identificação da unidade, endereço, cidade, GHE, setores, cargos e quantidades.</p></div><div class="rule"><strong>3. Triagem de riscos</strong><p>Verificar indícios de inflamáveis, explosivos, energia elétrica, radiações ionizantes, segurança patrimonial, motocicletas e outras hipóteses NR-16.</p></div><div class="rule"><strong>4. Item 4</strong><p>Manter as subseções 4.1, 4.2 etc. conforme hierarquia do modelo aprovado.</p></div><div class="rule"><strong>5. Item 5</strong><p>Reconstruir cargos, setor e conclusão NR-16 por função conforme o GHE; não transportar nome de outras unidades.</p></div><div class="rule"><strong>6. Item 6</strong><p>Texto de conclusão com nome da unidade em negrito, validado contra condições reais. Não permitir emissão de conclusão negativa por padrão sem confirmação.</p></div><div class="rule"><strong>7. ART</strong><p>Conferir correspondência entre ART do PGR e a ART do modelo. Se ausente ou divergente, bloquear a geração.</p></div><div class="rule"><strong>8. Encerramento</strong><p>Data pelo calendário, dia em dois dígitos; quantidade de folhas com NUMPAGES e número por extenso com CardText destacados em amarelo.</p></div><div class="rule"><strong>9. Word</strong><p>Documento editável mantendo estilo original, sem substituir numeração ou tipografia dos quadros.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/periculosidade/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="pca" class="section"><h2>PCA — Conservação Auditiva</h2><div class="count">9 regras documentadas</div><div class="rule"><strong>1. Versão</strong><p>A página carrega o Gerador_PCA_BMF.html de 06/11/2026, integralmente, inclusive módulos de leitura de PDF, OCR e modelo Word.</p></div><div class="rule"><strong>2. Importação</strong><p>PGR .docx e dosimetrias .pdf, com leitura de texto e OCR quando a extração convencional não localizar informações.</p></div><div class="rule"><strong>3. Elegibilidade</strong><p>Incluir todos os cargos com ruído acima de 80 dB(A) conforme o PGR, inclusive CLT, sem eliminar cargos duplicados de regimes diferentes.</p></div><div class="rule"><strong>4. Correspondência por função</strong><p>Vincular cada cargo do PGR à dosimetria respectiva, observando setor e dados da avaliação.</p></div><div class="rule"><strong>5. Critério de comparação</strong><p>Comparar Lavg/NEN quando identificado o critério Q=5; destacar resultados divergentes ou método incompatível com o PGR para revisão.</p></div><div class="rule"><strong>6. Dados de equipamento</strong><p>Fabricante, modelo, série e certificado devem corresponder à documentação; nunca criar certificado.</p></div><div class="rule"><strong>7. Capa</strong><p>Nome da unidade igual ao PGR e ano na capa; data da dosimetria utilizada como referência para elaboração e encerramento conforme o modelo PCA.</p></div><div class="rule"><strong>8. Audiometria</strong><p>Prever monitorização para exposições a ruído acima do critério definido, conforme PCMSO/PCA e avaliação médica; não automatizar interpretação clínica.</p></div><div class="rule"><strong>9. Saída</strong><p>Gerar Word editável, permitir ajustes e exportar conferência em JSON. Avisos ficam para conferência antes de emitir.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/tree/main/pca" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><div class="note"><strong>Conferência final:</strong> valores, métodos, certificados e conclusões precisam seguir os registros do PGR e a avaliação técnica. O total de folhas é calculado pelo Word após a atualização de campos (Ctrl+A, F9); conferir em amarelo o número por extenso.</div></main></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regras dos Geradores | BMF</title><style>body{font:15px Arial,sans-serif;background:#f1f5f5;margin:0;color:#213941}main{max-width:1120px;margin:30px auto;padding:0 18px 70px}.nav{background:#103b43;color:white;padding:15px;display:flex;gap:15px;flex-wrap:wrap;font-weight:bold}.nav a{color:white}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0}.tabs a{padding:10px 14px;border-radius:7px;background:white;color:#086a4c;text-decoration:none;border:1px solid #d5e1e2;font-weight:700}.section{background:white;border:1px solid #d6e1e2;border-radius:12px;padding:26px;margin:24px 0;scroll-margin-top:90px}.section h2{margin-top:0;font-size:23px}.count{font-size:12px;color:#557279;padding-bottom:10px}.rule{border-top:1px solid #e8efef;padding:13px 0}.rule p{margin:6px 0;color:#4b636d;line-height:1.65}.src{color:#086a4c;font-weight:700}.note{background:#fff;border:1px solid #d7e3e3;border-radius:9px;padding:17px;line-height:1.65}.subtitle{color:#5b747b;line-height:1.65}</style><style id="regras-integra-css">.regras-integra{margin:22px 0;padding:18px;background:#f8fbfa;border:1px solid #bad6ca;border-radius:12px}.regras-integra h3{margin:0 0 9px;color:#103b43}.regras-integra .exp{font-size:13px;line-height:1.6;color:#53676c}.regras-integra details{border-top:1px solid #d8e4e0;padding:12px 0}.regras-integra summary{cursor:pointer;font-weight:bold;color:#164e48;line-height:1.5}.regras-integra .texto-regra{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 Arial,sans-serif;background:#fff;border:1px solid #dae7e2;padding:15px;border-radius:8px;margin:10px 0;color:#233c42}.regras-integra .copiar-regra{padding:8px 13px;background:#125f52;border:0;border-radius:6px;color:white;cursor:pointer;font-weight:700}.regras-integra .tag-versao{font-size:12px;color:#696c59}.regras-integra .alerta{border-left:3px solid #cc8e26;padding-left:10px;color:#6a5830}</style></head><body><nav class="nav"><a href="./painel.html">Painel</a><a href="./index.html">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html" aria-current="page">Regras</a></nav><main><h1>Manual de regras dos geradores SST</h1><p class="subtitle">Todas as regras operacionais documentadas, separadas por gerador e com acesso ao código-fonte. Última atualização deste manual: 10/12/2026. Abaixo estão as regras completas dos documentos aprovados, com cópia direta dos textos. As versões atuais dos geradores também devem ser conferidas.</p><div class="tabs"><a href="#gerais">Regras gerais</a><a href="#ltcat">LTCAT — V19.9</a><a href="#insalubridade">Insalubridade</a><a href="#periculosidade">Periculosidade</a><a href="#pca">PCA — Conservação Auditiva</a></div><section id="gerais" class="section"><h2>Regras gerais</h2><div class="count">10 regras documentadas</div><div class="rule"><strong>1. PGR como fonte de dados</strong><p>Todos os dados específicos da unidade são extraídos do PGR, principalmente GHE e inventário de riscos do item 18; o Word modelo define apenas a estrutura e formatação.</p></div><div class="rule"><strong>2. Ordem e composição dos quadros</strong><p>Setores e funções seguem a mesma sequência do GHE/PGR; não podem permanecer funções, quantidades, medições ou nomes de uma unidade-modelo.</p></div><div class="rule"><strong>3. Funcionários</strong><p>Somar quantidades do GHE, conservar vínculos CLT, estatutários, restrições, designações e outros regimes, sem suprimir funções por terem nomes similares.</p></div><div class="rule"><strong>4. Súmulas e observações</strong><p>Copiar atribuições e leis do PGR; observações de servidor restrito são posicionadas após linha em branco e em negrito, quando aplicável.</p></div><div class="rule"><strong>5. Formatação</strong><p>Manter capa, logotipos, bordas, fontes, cores, quebra e orientação de seções, índices, cabeçalhos, rodapés, assinaturas e estilos do modelo aprovado.</p></div><div class="rule"><strong>6. Numeração e data</strong><p>Dia da data do encerramento sempre em dois dígitos (06, 07, 08, 09, 10 etc.), mês por extenso e ano coerente com a emissão.</p></div><div class="rule"><strong>7. Paginação automática</strong><p>No encerramento, substituir total fixo por campos NUMPAGES; a quantidade por extenso utiliza NUMPAGES com CardText. Destacar para revisão em amarelo e atualizar no Word por Ctrl+A → F9.</p></div><div class="rule"><strong>8. Revisão técnica</strong><p>Ruído, enquadramento, EPI, CAs, medições e validade dos certificados exigem conferência; não presumir neutralização, insalubridade, periculosidade ou aposentadoria especial.</p></div><div class="rule"><strong>9. Arquivo final</strong><p>Gerar .docx editável e nomear com o nome da unidade obtido do PGR. Não acrescentar secretaria fixa a unidades de outras secretarias.</p></div><div class="rule"><strong>10. Publicação e privacidade</strong><p>O GitHub hospeda os programas. Não enviar documentos pessoais, médicos e PGRs sigilosos ao repositório público; a importação de arquivos é feita na interface do navegador.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/tree/main" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="ltcat" class="section"><div class="regras-integra"><h3>Texto integral das regras — LTCAT — regras completas e redações aprovadas (V19.7)</h3><p class="exp">Regras preservadas dos Word aprovados, com redações de métodos, conclusão, quadros e encerramento disponíveis para copiar. As descrições resumidas acima não substituem este texto integral.</p><p class="alerta">A versão do gerador publicada no site é V19.9; este texto consolidado documenta até a V19.7. Atualizações posteriores devem ser confrontadas com o gerador vigente.</p><details open><summary>REGRAS CONSOLIDADAS — GERADOR LTCAT BMF V19.5</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">REGRAS CONSOLIDADAS — GERADOR LTCAT BMF V19.5
+
+Versão vigente: 19.5 | Atualização: 03/12/2026 | Base: V18 aprovada |
+Biblioteca independente de quadros Word | Alteração V19.5: redação do item 11
+Documento de referência consolidado: preserva as regras aprovadas do V18 e reúne as evoluções até a
+V19.5. A extensão para Inspetor(a) de Alunos – CLT e demais variações não autoriza alterações nos
+quadros e nas rotinas de outras funções. A V19.5 modifica somente a expressão do item 11 no caso de
+dosimetria. A finalização opcional do encerramento não substitui a revisão manual das descrições de
+atividades.</div></details><details><summary>1. Regras gerais e preservação do modelo aprovado</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">1. Regras gerais e preservação do modelo aprovado
+ O Word LTCAT aprovado pela Prefeitura é o modelo obrigatório de layout, margens, logos, capa,
+ cabeçalho, rodapé, seções, orientações e quadros.
+ Os quadros individuais do V18 devem ser reproduzidos SEM reescrever o conteúdo de avaliação ou
+ as regras de restrição/redução/designado, exceto pelas células específicas do Inspetor
+ explicitamente previstas neste documento. Os campos amarelos permanecem para conferência.
+ O usuário deve conseguir anexar um Word atualizado com a biblioteca de quadros, substituindo
+ apenas a versão anterior da biblioteca; esse arquivo NÃO substitui o Word usado como modelo do
+ laudo completo.
+ Os itens 8, 9 e 10 devem ficar em paisagem conforme o modelo; a partir do item 11 deve voltar para
+ retrato.
+ Os quadros do item 8 (Súmulas de Atribuições) devem utilizar Arial 8, inclusive os textos de
+ observação; cada observação de servidor restrito ou com redução vem depois da súmula, após uma
+ linha em branco e em negrito.
+ Os nomes e as quantidades dos servidores são obtidos da planilha; setores, súmulas, riscos,
+ avaliações, EPIs, técnicas e equipamentos vêm do PGR. Não preencher automaticamente
+ informações de outra unidade.</div></details><details><summary>2. Item 11 (antigo item 12) — Métodos, Técnicas e Equipamentos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">2. Item 11 (antigo item 12) — Métodos, Técnicas e Equipamentos
+Leitura instantânea abaixo de 80 dB(A)
+ Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do
+ Programa de Gerenciamento de Risco – PGR – não se identificou a necessidade de avaliação
+ dos riscos físicos, químicos e biológicos neste documento.
+
+Leitura instantânea acima de 80 dB(A)
+ Para o cargo de Inspetor(a) de Aluno, foi realizada avaliação pontual de ruído por meio de
+ leitura instantânea, sendo identificado nível de pressão sonora superior ao valor de referência
+ do nível de ação. Diante do resultado, recomenda-se a realização de dosimetria de ruído
+ durante jornada representativa de trabalho, visando determinar a exposição ocupacional e
+ verificar a necessidade de adoção de medidas preventivas.
+
+ Para os demais cargos foram analisados os riscos, conforme identificados e classificados no
+ inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual, não indicou a
+
+ necessidade de avaliação dos riscos ruído, químicos e biológicos para elaboração neste
+ documento.
+Negrito no documento: “Inspetor(a) de Aluno” e “recomenda-se a realização de dosimetria de ruído
+durante jornada representativa de trabalho”.
+
+Dosimetria — abaixo ou acima de 80 dB(A)
+ Para o cargo Inspetor (a) de Alunos foi realizada Dosimetria, sendo utilizado o equipamento
+ [FABRICANTE], modelo [MODELO], número de série [SÉRIE], Certificado de Calibração nº
+ [CONFERIR CERTIFICADO].
+
+ Para os demais cargos foram analisados os riscos, conforme identificados e classificados no
+ inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual, não indicou a
+ necessidade de avaliação dos riscos ruído, químicos e biológicos para elaboração neste
+ documento.
+O nome do equipamento, fabricante, modelo e número de série devem ser substituídos pelos dados
+do PGR. O número do certificado de calibração é variável, fica realçado em amarelo e exige
+preenchimento/conferência. Não presumir que todos os dosímetros são Criffer ou Sonus 2 Plus.</div></details><details><summary>3. Item 12 (antigo item 11) — Equipamentos de Proteção Individual (EPI)</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3. Item 12 (antigo item 11) — Equipamentos de Proteção Individual (EPI)
+Gerar o texto automaticamente para TODAS as funções que possuem EPI no PGR. Agrupar as
+funções por setor e apresentar um parágrafo por setor. Cada EPI deve ficar em sua própria linha,
+precedido por ✓, sem concatenar EPIs na mesma linha.
+
+Formato especial do Inspetor de Alunos
+ Na E.M Benedito Cleto - SEDU, para o cargo Inspetor (a) de Alunos no setor Pátio/Sala de
+ Aula, foi identificado a necessidade de utilização do EPI:
+ ✓ Protetor Auditivo Tipo Plug (CA: 57.45)
+No modelo acima, o nome da unidade e o cargo são destacados em negrito. O nome da unidade,
+setor, cargos, EPIs e CAs são sempre substituídos pelos dados efetivos do PGR. Se houver mais
+cargos com EPI no mesmo setor, acrescentar os cargos ao mesmo parágrafo.
+
+Formato para outros cargos e setores
+ Para o cargo &quot;FUNÇÕES&quot; no setor &quot;SETOR&quot;, foi identificado a necessidade de utilização do
+ EPI:
+ ✓ &quot;EPI IGUAL DO PGR&quot;
+ ✓ &quot;OUTRO EPI DO PGR&quot;</div></details><details><summary>4. Item 13 — Conclusão, por técnica e intensidade de ruído</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">4. Item 13 — Conclusão, por técnica e intensidade de ruído
+4.1. Leitura instantânea abaixo de 80 dB(A)
+ De acordo com as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, utilizados para identificação dos riscos físicos, químicos e
+ biológicos, os resultados das avaliações deste laudo, estão fundamentados no Decreto n°.
+ 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria
+ Especial.
+
+ Desta forma, não foi caracterizado exposição aos agentes nocivos do Anexo IV do citado
+ Decreto a nenhum dos cargos individualmente avaliados neste Laudo Técnico.
+
+4.2. Leitura instantânea acima de 80 até 85 dB(A)
+ De acordo com as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, utilizados para identificação dos riscos físicos, químicos e
+ biológicos, os resultados das avaliações deste laudo estão fundamentados no Decreto nº
+ 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria
+ Especial.
+ Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado
+ Decreto para os cargos individualmente avaliados neste Laudo Técnico, ressalvada a
+ necessidade de avaliação complementar do agente físico ruído para o cargo de Inspetor(a) de
+ Aluno, cuja leitura instantânea identificou nível de pressão sonora acima do nível de ação.
+ Embora tenha sido identificada a utilização de protetor auricular tipo plug, recomenda-se a
+ realização de dosimetria de ruído durante jornada representativa de trabalho, visando
+ determinar a exposição ocupacional e subsidiar a conclusão quanto à caracterização da
+ atividade especial.
+
+4.3. Leitura instantânea acima de 85 dB(A)
+ NECESSÁRIO REALIZAÇÃO DE DOSIMETRIA PARA AVALIAÇÃO DE APOSENTADORIA
+ ESPECIAL
+O texto da conclusão dessa situação fica integralmente destacado em amarelo.
+
+4.4. Dosimetria abaixo de 80 dB(A)
+ De acordo com as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, utilizados para identificação dos riscos físicos, químicos e
+ biológicos, os resultados das avaliações deste laudo, estão fundamentados no Decreto n°.
+ 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria
+ Especial.
+ Desta forma, não foi caracterizado exposição aos agentes nocivos do Anexo IV do citado
+ Decreto a nenhum dos cargos individualmente avaliados neste Laudo Técnico.
+
+4.5. Dosimetria acima de 80 até 85 dB(A)
+ De acordo com as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, utilizados para identificação dos riscos físicos, químicos e
+ biológicos, os resultados das avaliações deste laudo estão fundamentados no Decreto nº
+ 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria
+ Especial.
+ Para o cargo de Inspetor(a) de Aluno, foi realizada dosimetria de ruído, sendo identificada
+ exposição acima do nível de ação de 80 dB(A), bem como a utilização de protetor auricular tipo
+ plug, considerando-se os resultados obtidos na avaliação para fins de caracterização da
+ exposição ocupacional.
+ Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado
+ Decreto para nenhum dos cargos individualmente avaliados neste Laudo Técnico.
+
+4.6. Dosimetria acima de 85 dB(A)
+ De acordo com as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, identificou-se o risco físico Ruído nas atividades exercidas
+
+ pelo cargo de Inspetor (a) de Alunos. As avaliações quantitativas de ruído demonstraram que
+ os níveis de pressão sonora se encontram acima do Nível de Ação (NA), que corresponde a
+ 50% do limite de tolerância. Para o controle da exposição dos (as) servidores (as), adotou-se
+ as seguintes medidas de caráter administrativo e individual:
+
+ • Foram fornecidos protetores auditivos do tipo Plug de Inserção de Silicone com Certificado de
+ Aprovação (11.512) válido e adequado para atenuar a exposição ao ruído a níveis inferiores ao
+ limite de tolerância.
+
+ • Os trabalhadores foram devidamente treinados sobre os riscos associados à exposição ao
+ ruído, a importância do uso do EPI, sua correta utilização, higienização e conservação.
+
+ • Foi implementada uma rotina de fiscalização ativa por parte da liderança e SST para
+ assegurar o uso contínuo e obrigatório dos protetores auditivos durante toda a jornada de
+ trabalho nas áreas de risco.
+
+ Conclui-se que, embora o agente de risco &quot;Ruído&quot; esteja presente no ambiente de trabalho em
+ níveis que exigem controle, as medidas de prevenção implementadas são eficazes para mitigar
+ a exposição dos (as) servidores (as).
+
+ Além do risco físico Ruído, as inspeções realizadas nos locais de trabalho e o Programa de
+ Gerenciamento de Riscos – PGR, também, avaliou demais riscos físicos, químicos e
+ biológicos, os resultados das avaliações deste laudo, estão fundamentados no Decreto n°.
+ 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria
+ Especial.
+ Desta forma, não foi caracterizado exposição aos agentes nocivos do Anexo IV do citado
+ Decreto a nenhum dos cargos individualmente avaliados neste Laudo Técnico.
+O CA entre parênteses deverá ser extraído do quadro do Inspetor de Alunos no PGR e destacado
+em amarelo para confirmação. As afirmações de fornecimento, treinamento, fiscalização e eficácia
+da atenuação também precisam de evidência documental e revisão técnica antes da assinatura.
+Não concluir neutralização apenas pela presença de EPI no PGR.</div></details><details><summary>5. Referências legais e anexos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5. Referências legais e anexos
+ A seção “REFERÊNCIAS LEGAIS – SÚMULAS DE ATRIBUIÇÕES” deverá começar sempre em uma
+ página própria, sem misturar com a página anterior.
+ Haverá um campo de upload múltiplo para ART e dosimetrias. Os anexos serão inseridos após as
+ referências e antes do encerramento.
+ Para imagens PNG/JPG, cada arquivo deve ocupar sua própria página no LTCAT. PDFs precisam
+ aparecer como páginas visíveis, não apenas como ícones; quando a versão offline não puder
+ renderizá-los, a limitação deve ser indicada e o PDF pode acompanhar o pacote em separado.</div></details><details><summary>6. Item 16 — Encerramento</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">6. Item 16 — Encerramento
+ Exemplo de estrutura do encerramento (mês, ano, data e total de folhas são variáveis):
+
+ Este Laudo Técnico, de caráter individual, foi elaborado pelo Eng. Walter Dias de Mattos, CREA/SP
+ 5069638393, no mês de [MÊS] de [ANO], encerrando-se em [NUMPAGES] ([EXTENSO
+
+ FEMININO]) folhas, sendo acompanhado por Valquíria do Carmo Monteiro Afonso, fiscalizadora do
+ contrato.
+
+ Sorocaba, [DD] de [MÊS] de [ANO].
+A data deve vir do calendário, com dia sempre em dois dígitos. Na geração, o número de folhas é
+representado pelo campo automático NUMPAGES do Word e os pontos pendentes ficam amarelos. Após
+Ctrl+A, F9 e salvar no Word, a etapa opcional “Finalizar o LTCAT após a conferência no Word” lê a
+contagem atualizada, escreve o extenso no feminino, preserva o NUMPAGES numérico e, se marcado,
+retira os realces amarelos do texto. Se a paginação mudar depois, repetir a finalização.</div></details><details><summary>7. Validação e condições de emissão</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">7. Validação e condições de emissão
+ Conferir a correspondência entre PGR, Excel dos servidores e Word aprovado, inclusive a
+ quantidade por setor/cargo.
+ Não modificar as estruturas originais dos quadros de avaliação do V18.
+ Atualizar o sumário, os números de página, as ARTs e os anexos antes da emissão.
+ Não transformar leitura instantânea acima do nível de ação em comprovação de ultrapassagem do
+ limite previdenciário.
+ Não atribuir eficácia de EPI, treinamento ou fiscalização automaticamente sem documentação
+ correspondente.
+ Nos limites exatos de 80,00 e 85,00 dB(A), exigir conferência técnica da redação aplicável, para
+ evitar conclusões por arredondamento.</div></details><details><summary>8. Atualização complementar — Quadros do Inspetor, equipamentos e</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8. Atualização complementar — Quadros do Inspetor, equipamentos e
+imagens do PGR
+Esta seção complementa as regras 1 a 7, preservadas neste documento. Em caso de dúvida, a
+biblioteca Word dos quadros atualizados é a fonte exclusiva do quadro individual e o LTCAT
+aprovado é a fonte do layout geral.
+
+8.1. Origem do conteúdo e limites de edição
+ O PGR em Word fornece a intensidade de ruído, a técnica de medição, o EPI, o CA e os
+ equipamentos de medição; a planilha Excel fornece nome, matrícula, função, setor e condição do
+ servidor.
+ O Word “quadros atualizados — biblioteca V18” é a única fonte dos quadros individuais do item 10; o
+ LTCAT Word aprovado é utilizado para capa, margens, seções, rodapé e formatação, sem copiar os
+ quadros antigos.
+ No quadro do Inspetor(a) de Alunos, alterar SOMENTE as células de ruído, metodologia, referência
+ de EPI e eSocial solicitadas. Preservar as demais células, textos aprovados e observações da
+ biblioteca V18.
+ Se o Word de quadros não contiver as células necessárias, avisar qual está ausente e não inventar
+ tabelas novas nem substituí-las silenciosamente por quadros de outro documento.</div></details><details><summary>8.2. Item 10 — Quadro individual do Inspetor de Alunos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8.2. Item 10 — Quadro individual do Inspetor de Alunos
+ Na linha de risco físico “Ruído”, o campo Avaliação Ambiental deve reproduzir a intensidade em
+ dB(A) do inventário de riscos do cargo de Inspetor(a) de Alunos no PGR, mantendo a unidade e sem
+ reaproveitar valores do Word-modelo.
+ No campo Metodologia de Avaliação, quando o PGR indicar “Dosimetria”, registrar “NHO-01
+ Dosimetria”; quando indicar “Leitura instantânea”, registrar “Leitura instantânea”. Não afirmar que
+ houve dosimetria se o inventário registrar apenas leitura pontual.
+ No campo EPI Utilizado/CA do quadro de ruído, inserir a remissão “Item 12”, em lugar de repetir o
+ CA. A lista de EPIs, com os certificados, deve constar no item 12 do LTCAT.
+ Na linha “CÓDIGO eSocial tabela 24”, a regra operacional de ruído exige distinguir a técnica: quando
+ o Inspetor possuir Leitura instantânea &gt;80 e ≤85 dB(A), manter o rótulo, mas preencher código e
+ descrição com “-”; nos demais casos aplicáveis à regra preexistente, manter 02.01.001 — Ruído,
+ sujeito à conferência técnica. Outros cargos preservam seus quadros e códigos.
+ ATENÇÃO TÉCNICA: exposição acima do nível de ação de 80 dB(A) não equivale, isoladamente, à
+ superação do limite previdenciário de 85 dB(A). O código eSocial e a conclusão devem ser conferidos
+ pelo engenheiro responsável, conforme o método representativo e o histórico de exposição.</div></details><details><summary>8.3. Item 11 — Equipamento da dosimetria</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8.3. Item 11 — Equipamento da dosimetria
+ Na seção “EQUIPAMENTOS DE MEDIÇÃO UTILIZADOS” do PGR (frequentemente item 21),
+ identificar todas as tabelas, distinguindo decibelímetro de dosímetro. Para um texto de DOSIMETRIA,
+ selecionar SOMENTE a tabela identificada como dosímetro, mesmo que seja a segunda.
+Texto-base, com variáveis substituídas automaticamente pelo PGR:
+Para o cargo Inspetor (a) de Alunos foi realizada Dosimetria, sendo utilizado o equipamento INLITE,
+modelo DOSEMAX, número de série 24122904901B, Certificado de Calibração nº [CONFERIR
+CERTIFICADO].
+Exemplo de preenchimento: fabricante INLITE; modelo DOSEMAX; série 24122904901B. Nunca
+utilizar o decibelímetro MINIPA MSL 1354 para compor o texto de dosimetria. Se o PGR não
+identificar dosímetro, exibir aviso de conferência e não inventar marca/modelo/série.
+
+ O destaque amarelo do item 11 deve identificar o certificado pendente e outros dados expressamente
+ sujeitos à conferência, sem pintar o parágrafo inteiro. Na finalização opcional, o realce amarelo é
+ removível de maneira independente do preenchimento das células das tabelas.
+ O segundo parágrafo do item 11 relativo aos demais cargos segue o texto aprovado já definido na
+ seção 2 deste documento.
+
+8.4. Itens 11, 12 e 13 — Formatação igual ao Word aprovado
+ Preservar o texto exato de cada regra e o estilo editorial do LTCAT de referência; não deixar os
+ parágrafos encostados aos títulos ou entre si.
+ Reproduzir alinhamento justificado, recuo de primeira linha e espaçamentos de parágrafo do Word
+ aprovado; manter o negrito dos cargos e destaques amarelos indicados neste documento.
+ Os itens 8, 9 e 10 permanecem em orientação paisagem. Após o item 10, o documento retorna ao
+ formato retrato, sem alterações nas demais seções, cabeçalhos e rodapés.</div></details><details><summary>8.5. Item 15 — Imagens existentes após as referências do PGR</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8.5. Item 15 — Imagens existentes após as referências do PGR
+ Além do campo de anexos múltiplos, o gerador deverá localizar as imagens JPG/PNG que aparecem
+ no corpo do PGR DEPOIS da seção de referências legais e copiá-las para o LTCAT, preservando a
+ ordem, antes do item 16 — Encerramento.
+ Não confundir as imagens finais de ART/documentos com os logotipos da capa, cabeçalho ou
+ rodapé; esses não devem ser importados como anexos.
+ Cada imagem deve aparecer visivelmente no Word gerado em página própria ou em espaço
+ equivalente ao modelo aprovado. Evitar cópia duplicada de uma mesma imagem no mesmo bloco de
+ referências.
+ Anexos PDF adicionais continuam acompanhando o ZIP quando não puderem ser convertidos
+ automaticamente em páginas visíveis. Esse limite deve ser informado ao usuário.</div></details><details><summary>8.6. Regras herdadas e conferência antes da emissão</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8.6. Regras herdadas e conferência antes da emissão
+ Item 8: súmulas Arial 8; restritos/redução com observação abaixo da súmula, pulando uma linha e em
+ negrito.
+ Item 12: reunir EPIs de todas as funções por setor; cada EPI em linha separada, precedido de ✓;
+ CAs devem vir do PGR.
+ Item 13: conclusões específicas para leitura instantânea ou dosimetria, abaixo de 80, acima de 80 até
+ 85 e acima de 85 dB(A), mantendo textos aprovados na seção 4 deste documento.
+ Item 14: servidores não avaliados identificados da planilha, nunca deixar nomes do documento usado
+ como exemplo.
+ Item 15: referências legais em página separada, extraídas do PGR quando existentes.
+ Item 16: data escolhida no calendário, dia com dois dígitos, mês e ano coerentes; total numérico
+ NUMPAGES e extenso em gênero feminino para “folhas”, mantidos em amarelo na geração até
+ conferência e finalização opcional.
+ Conferir antes de assinar: método e valor de ruído; códigos eSocial; EPI e CA; marca, modelo e série
+ do dosímetro; certificado; ART; número real de folhas e anexos.</div></details><details><summary>9. Ajustes finais de 30/10/2026 — Numeração e regra original do V18</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9. Ajustes finais de 30/10/2026 — Numeração e regra original do V18
+9.1. Lista de conferência — somente avaliados numerados
+Na tela HTML, a coluna # exibe 1, 2, 3... exclusivamente para os servidores efetivamente avaliados.
+Os não avaliados aparecem na mesma relação, porém sem número.
+A contagem mostrada corresponde ao total exato de quadros individuais gerados no item 10. Caso
+sejam 34 avaliados, o último número será 34 e o Word produzirá os quadros 10.1 até 10.34.
+
+Mudanças da condição por seleção na tela recalculam imediatamente os números sem alterar a
+ordem da planilha; motivos de não avaliação escritos no Excel, inclusive AFASTAMENTO MÉDICO
+e AUSÊNCIA POR FÉRIAS, são preservados como opções identificadas.</div></details><details><summary>9.2. Item 10 — Numeração V18 e conteúdo dos quadros</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9.2. Item 10 — Numeração V18 e conteúdo dos quadros
+Cada quadro individual deve utilizar NUMERAÇÃO AUTOMÁTICA NATIVA DO WORD (10.1., 10.2.,
+10.3. etc.), por meio de uma lista própria compartilhada entre os títulos de todos os quadros. Nunca
+gravar 10.N como texto fixo. Ao inserir, duplicar ou remover quadros, a lista deve recalcular a
+sequência. Atualizar os campos e o sumário com Ctrl+A, F9. Ao colar, manter a formatação original
+e, se necessário, selecionar Continuar numeração.
+A biblioteca Word de quadros atualizados continua sendo a única fonte dos modelos individuais.
+Manter texto e estrutura aprovados, alterando a identificação e os campos específicos do Inspetor:
+Avaliação Ambiental (intensidade do PGR), Metodologia de Avaliação (dosimetria/leitura
+instantânea) e EPI Utilizado C.A (remissão ao item 12).
+Mapear as células pelo cabeçalho e pelos intervalos de grade, respeitando células mescladas. Em
+caso de ambiguidade ou ausência da linha de ruído, não substituir células diferentes nem inserir
+valores em posição errada; emitir alerta para conferência.
+Na linha “CÓDIGO eSocial tabela 24”, distinguir Leitura instantânea &gt;80 e ≤85 dB(A) (código e descrição
+“-”) de dosimetria e outras faixas (regra aprovada preexistente, com revisão técnica obrigatória). O nível
+de ação não caracteriza por si só aposentadoria especial.</div></details><details><summary>9.3. Item 14 — Condições de Trabalhos Não Avaliados: manter V18</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9.3. Item 14 — Condições de Trabalhos Não Avaliados: manter V18
+Reproduzir a mesma separação dos servidores não avaliados existente no V18, mantendo suas
+funções, nomes, matrículas e motivos exatos encontrados na planilha. Eles não entram na
+contagem dos quadros avaliados.
+Redação original do V18 quando houver motivo: Servidor (a) não avaliado (a) em razão de (a)
+[MOTIVO]. A frase é contínua, sem dois-pontos depois de “em razão de (a)”. Manter destaque
+amarelo na observação para revisão.
+Quando o Excel não trouxer a condição, utilizar a alternativa original: Servidor (a) não avaliado (a):
+condição não informada na planilha. Não confundir este caso com “NORMAL”.
+Os subtítulos deste item seguem 14.1., 14.2. etc. e não interferem na numeração 10.x dos quadros
+individuais.
+
+9.4. Formatação de Métodos e EPI
+Os parágrafos gerados automaticamente dos itens 11 e 12 devem seguir a aparência da Conclusão
+(item 13) do LTCAT aprovado: Arial 12, justificados, recuo de primeira linha, com espaçamento entre
+linhas de 1,5 e intervalos entre parágrafos preservados.
+
+9.5. Anexos automáticos
+Importar somente as páginas/imagens JPG ou PNG existentes no PGR depois das referências
+legais, mantendo a ordem. Não criar títulos do tipo “ANEXO — DOCUMENTO DE AVALIAÇÃO”,
+nome de arquivo ou numeração acima da imagem.
+Cada imagem deve iniciar em página própria antes do encerramento. PDFs selecionados
+manualmente permanecem no ZIP como arquivos separados, sem mensagem substituta inserida no
+documento Word quando não houver conversão visual.
+
+9.6. Teste de regressão
+Teste realizado com 51 servidores da EM Benedito Cleto - SEDU: 46 avaliados, numerados de 1 a
+46 na interface e de 10.1 a 10.46 no Word, e 5 não avaliados sem número na interface e com motivo
+AFASTAMENTO MÉDICO preservado no item 14.
+O arquivo Word de ensaio preservou as 4 seções do LTCAT aprovado; não foram identificados
+quadros faltantes na biblioteca utilizada nesse teste. Os resultados são amostrais e cada unidade
+requer conferência antes da emissão.</div></details><details><summary>10. Regras originais do Gerador de Quadros LTCAT V18 — Preservação</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10. Regras originais do Gerador de Quadros LTCAT V18 — Preservação
+obrigatória
+10.1. Fonte dos dados e ordem da planilha
+Ler as colunas MATRÍCULA, NOME e FUNÇÃO/CARGO pelo cabeçalho, independente da ordem
+na planilha; localizar cabeçalhos nas primeiras 50 linhas da primeira aba válida. SETOR, REGIME,
+CONDIÇÃO e MODELO / SÚMULA são colunas adicionais. Não trocar matrícula, nome, função ou
+setor.
+Reconhecer equivalências de cabeçalhos (ex.: número da matrícula; cargo/função; vínculo; lotação;
+código da súmula). Preservar a ordem dos servidores da planilha.
+Na interface HTML, exibir numeração crescente somente para servidores avaliados. Servidores não
+avaliados continuam visíveis, sem número; o último número exibido equivale à quantidade de
+quadros individuais a gerar.
+
+10.2. CHEFIAS — busca EXCLUSIVA por código do Excel (CS/CD)
+Para Chefe de Seção e Chefe de Divisão, a seleção NÃO será feita por nome aproximado da
+função. Utilizar exclusivamente o código preenchido na coluna MODELO / SÚMULA da planilha
+(também aceitar os cabeçalhos MODELO, CÓDIGO DA SÚMULA e CÓDIGO DO MODELO).
+CSxxx identifica os modelos de Chefe de Seção; CDxxx identifica os modelos de Chefe de Divisão.
+Aceitar CS001, CS-001 e CS 001 como equivalentes. A biblioteca V18 original contém 377 modelos
+de chefia identificados por código.
+O quadro codificado pode ter o título genérico “CHEFE DE SEÇÃO” ou “CHEFE DE DIVISÃO”,
+mesmo que a função na planilha traga a atribuição completa. O código é a chave para selecionar o
+quadro, desde que a categoria Seção/Divisão e o regime sejam compatíveis.
+Quando o código não existir, bloquear o quadro e listar “MODELO/SÚMULA NÃO LOCALIZADO”.
+Quando o código estiver vazio, apontar “CHEFIA SEM MODELO/SÚMULA”. Quando houver código
+de Divisão em função de Seção (ou vice-versa), apontar incompatibilidade. Nunca escolher outra
+chefia por semelhança.
+
+10.3. Abreviações — cadastro editável no HTML
+Criar janela “Cadastro de abreviações de cargos” com pares ABREVIAÇÃO DA PLANILHA →
+NOME COMPLETO. Exemplo: “Aux. Administrativo” → “Auxiliar Administrativo”. Aplicar a
+equivalência antes da conferência e da seleção do quadro, sem modificar o Excel original.
+As equivalências devem ser editáveis, removíveis, importáveis e exportáveis em JSON. Sempre que
+possível, salvar no navegador; quando houver bloqueio de armazenamento local, oferecer
+exportação do arquivo JSON para uso posterior.
+
+A correspondência de abreviações é exata sobre a entrada cadastrada, normalizando caixa,
+espaços e acentos; não inventar expansão de função não cadastrada. O usuário pode corrigir
+manualmente a função exibida na lista.
+O cadastro de abreviações não substitui o campo MODELO / SÚMULA: chefias continuam
+obrigatoriamente selecionadas pelo código CS/CD. DESIGNADO, READAPTADO e CLT devem
+continuar distintamente identificados.
+
+10.4. Seleção de quadros comuns e regimes
+Para funções que não sejam chefias, localizar o quadro correspondente na biblioteca Word
+selecionada, por função e regime (NORMAL/CLT), com normalização de (A), pontuação, hífen e
+abreviações previamente cadastradas. Se mais de um quadro corresponder, registrar pendência de
+ambiguidade em vez de escolher arbitrariamente.
+Pessoas com função DESIGNADO exigem quadro específico de DESIGNADO. Não substituí-lo pelo
+quadro comum. Manter READAPTADO e CLT como assinaturas distintas.
+Utilizar o WORD dos quadros atualizados (.docx) informado no HTML como ÚNICA fonte dos
+quadros do item 10; o LTCAT aprovado define a estrutura do documento, e o PGR alimenta dados
+variáveis e riscos quando previsto.
+
+10.5. Restrições e redução de jornada
+Aceitar NORMAL, RESTRITO/RESTRITA, REDUÇÃO DE JORNADA e combinações
+RESTRITO/REDUÇÃO ou REDUÇÃO/RESTRITO, preservando a escolha e a observação
+correspondente da planilha/PGR.
+Nos quadros aplicáveis, manter a observação de servidor(a) restrito(a) e/ou com redução de
+jornada, em negrito e separada por linha, conforme o V18. A condição especial não deve
+desaparecer ao trocar o quadro.
+Se faltar quadro compatível, marcar função/condição pendente. Não substituir por quadro de função
+distinta.
+
+10.6. Numeração automática do Word e sumário
+Item 10: todos os títulos dos quadros individuais devem compartilhar uma única lista nativa do Word
+de formato 10.%1., com início em 1. A numeração fica no parágrafo do título, não no texto digitado.
+Ao duplicar, colar, mover ou excluir um quadro, o Word recalcula 10.1, 10.2... automaticamente.
+Para colagem em outro documento, utilizar Manter formatação original e, se necessário, Continuar
+numeração. Atualizar todo o sumário com Ctrl+A, F9.
+Item 14: condições não avaliadas ficam separadas, com numeração própria de subtítulos, sem
+interferir nos quadros do item 10.</div></details><details><summary>10.7. Item 14 — Não avaliados: preservar V18</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10.7. Item 14 — Não avaliados: preservar V18
+Condições fora do conjunto NORMAL/RESTRITO/REDUÇÃO/combinadas, e condições vazias, não
+geram quadro individual. Permanecem no item 14 com cargo, nome, matrícula e motivo literal da
+planilha.
+Quando houver motivo: “Servidor (a) não avaliado (a) em razão de (a) [MOTIVO]”. Frase contínua,
+sem dois-pontos após “em razão de (a)”. Quando não houver motivo: “Servidor (a) não avaliado (a):
+condição não informada na planilha.”
+
+Preservar o motivo apresentado no Excel (ex.: AFASTAMENTO MÉDICO, AUSÊNCIA POR
+FÉRIAS), com destaque amarelo de revisão. Esses servidores não entram na contagem de
+avaliados.</div></details><details><summary>10.8. Preservação da estrutura do LTCAT aprovado</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10.8. Preservação da estrutura do LTCAT aprovado
+Capa, índice, cabeçalhos, rodapés, posição dos quadros, páginas em paisagem/retrato, margens e
+a estrutura geral vêm do LTCAT aprovado. O item 8 usa quadros de súmulas em Arial 8. Após o
+trecho de quadros, retornar a retrato conforme o Word aprovado.
+Nos itens 11 (Métodos), 12 (EPI) e 13 (Conclusão), aplicar Arial 12, alinhamento justificado, primeira
+linha recuada e entrelinhas 1,5, com separação entre os parágrafos igual ao modelo da Conclusão.
+Anexos de imagem do PGR situados após as referências devem entrar em ordem, cada imagem
+visível, sem título automático acima; manter possibilidade de anexar ART e dosimetrias.
+Encerramento com mês/ano e data selecionados, dia com dois dígitos e total automático de folhas
+no Word, com conferência.
+
+10.9. Testes de regressão realizados e casos obrigatórios futuros
+Teste da numeração com 46 servidores avaliados: Word gerado com campo de numeração nativo,
+títulos 10.1 até 10.46; após duplicação do primeiro quadro, o seguinte foi renumerado 10.2 na
+renderização, e o antigo segundo quadro passou a 10.3.
+Teste de chefias na biblioteca V18: 377 modelos codificados; CS001, CS-001 e CS 001
+selecionaram MODELO|CS001; CD001 selecionou MODELO|CD001. Falta de código, código
+inexistente e troca entre CS/CD geraram pendências corretas.
+Teste do cadastro: foi possível cadastrar abreviação personalizada e aplicá-la ao nome de função
+em uma lista carregada. Manter teste de geração de quadros para chefias, restrito/redução,
+designado, CLT e casos não avaliados em futuras versões.
+Todos os resultados técnicos e códigos eSocial/GFIP exigem validação pelo responsável técnico;
+nível de ação de ruído não significa, por si só, limite previdenciário ultrapassado.
+
+10.10. Revisão manual das atividades após a geração do Word — sem rotina de reimportação
+A rotina de reimportação destinada a alterar automaticamente a descrição das atividades (“totalmente”,
+“parcialmente”, “não desenvolve”) permanece desativada; essa revisão é feita manualmente no Word. A
+partir da V19.3 existe uma etapa opcional e independente para finalizar apenas o ENCERRAMENTO,
+ajustando o extenso das folhas e retirando realces após revisão.
+Se a descrição da atividade for mantida integralmente, preservar: “Foi observado que o (a) servidor (a)
+desenvolve totalmente as atividades descritas na súmula de atribuições.”
+Se parte da descrição for removida pelo usuário na revisão do Word, alterar manualmente a frase para:
+“Foi observado que o (a) servidor (a) desenvolve parcialmente as atividades descritas na súmula de
+atribuições.”
+Se o servidor for restrito e restar somente o texto da observação de restrição, alterar manualmente para:
+“Foi observado que o (a) servidor (a) não desenvolve as atividades descritas na súmula de atribuições.”
+A alteração manual dessas frases não deve modificar quadros, riscos, numeração automática, sumário
+ou demais campos. A aplicação de frases automáticas dentro do Word exigiria tecnologia adicional e não
+faz parte da V19.</div></details><details><summary>10.11. Regra do eSocial — leitura instantânea de ruído</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10.11. Regra do eSocial — leitura instantânea de ruído
+Para qualquer variação de Inspetor(a) de Alunos (inclusive Inspetor de Alunos – CLT, Inspetora de
+Alunos e Inspetor(a) de Alunos – Restrito(a)), quando a metodologia no respectivo quadro do PGR for
+Leitura instantânea e o resultado estiver ACIMA de 80 dB(A) e ATÉ 85 dB(A), manter o rótulo “CÓDIGO
+eSocial tabela 24” e preencher tanto o código quanto a descrição com “-”. Não alterar as demais células.
+O dado deve vir do quadro do cargo correspondente, e não do primeiro Inspetor encontrado.
+Para dosimetria ou leitura instantânea superior a 85 dB(A), manter a lógica existente da V18/V19,
+aplicando-a individualmente a cada variação de Inspetor. Identificar as células por título do cabeçalho (há
+células mescladas), não por índice fixo; em caso de ambiguidade, avisar e preservar os valores do
+modelo. A caracterização previdenciária exige análise técnica e não decorre automaticamente da
+superação de 80 dB(A).</div></details><details><summary>10.12. Item 14 e acesso aos arquivos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10.12. Item 14 e acesso aos arquivos
+A numeração 14.1, 14.2, 14.3... deve ser uma lista nativa independente da lista 10.1..., vinculada ao estilo
+Título 2 para aparecer no sumário. Ao duplicar ou inserir outro não avaliado no Word, o próximo número
+precisa ser calculado automaticamente após atualização dos campos.
+Quando houver falha de permissão do navegador ao tentar acessar arquivos selecionados, ler uma cópia
+temporária dos dados mantida em memória e indicar claramente qual arquivo precisa ser selecionado
+outra vez. Não alterar as regras de chefia por código CS/CD, cadastro de abreviações, restrição, redução
+ou motivos do item 14.</div></details><details><summary>11. Atualização V19 — Todas as variações do cargo Inspetor(a) de Alunos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">11. Atualização V19 — Todas as variações do cargo Inspetor(a) de Alunos
+
+11.1. Âmbito da nova regra
+A partir da V19, TODAS as regras específicas de Inspetor(a) de Alunos devem ser aplicadas também a
+Inspetor(a) de Alunos – CLT, Inspetora de Alunos e demais grafias ou combinações que identifiquem
+inequivocamente esse cargo, inclusive versões restritas ou com redução de jornada. “CLT” é atributo de
+regime, não um cargo totalmente diferente para fins de incidência dessas regras. Outras funções não são
+afetadas.
+A identificação deve tolerar diferenças de maiúsculas/minúsculas, parênteses, hífens, acentuação e
+espaços, mas sem equiparar cargos diferentes por aproximação excessiva. Em caso de dúvida, registrar
+pendência e exigir confirmação do usuário.
+
+11.2. PGR com dois ou mais Inspetores
+Se o PGR trouxer Inspetor de Alunos e Inspetor de Alunos – CLT em quadros separados, cada grupo
+deve receber exclusivamente os dados do SEU quadro: nível de ruído, metodologia de avaliação,
+EPI/CA, observações, setor e demais informações. Nunca copiar automaticamente ruído, metodologia ou
+EPI do estatutário para o CLT, ou vice-versa.
+Para cada função identificada, localizar primeiro a correspondência exata por nome
+completo/regime/setor. Havendo versões com critérios de avaliação distintos, manter a distinção nos
+quadros individuais e apresentar aviso para conferir a redação conjunta dos itens 11 e 13 antes da
+emissão.</div></details><details><summary>11.3. Item 10 — Quadro individual do Inspetor</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">11.3. Item 10 — Quadro individual do Inspetor
+Preservar integralmente o quadro original do Word dos quadros atualizados. Alterar apenas, na linha de
+risco Ruído: “AVALIAÇÃO AMBIENTAL” = valor de ruído e unidade obtidos no PGR do cargo (ex.: 81,3
+dB(A)); “METODOLOGIA DE AVALIAÇÃO” = Dosimetria ou Leitura instantânea conforme PGR; “EPI
+
+UTILIZADO C.A” = Item 12 (ou numeração efetiva da seção EPI). Não inverter as células. As demais
+células e a estrutura do V18 permanecem inalteradas.
+A numeração de títulos individuais é automática no Word como 10.1, 10.2, 10.3..., usando Título 2 e lista
+própria, presente no sumário. O item 8 (súmulas) permanece Arial 8 e as condições de restrição devem
+manter observação em negrito abaixo da súmula.
+
+11.4. Linha Código eSocial tabela 24 — regra por técnica
+Para Leitura instantânea &gt;80 e ≤85 dB(A) no quadro correspondente de QUALQUER Inspetor de Alunos,
+manter o texto de identificação “CÓDIGO eSocial tabela 24”, substituindo somente o código por “-” e a
+descrição por “-”. Para as demais técnicas ou faixas, preservar a regra previamente definida. Não
+confundir nível de ação com enquadramento previdenciário.
+
+11.5. Itens 11, 12 e 13 — textos e equipamentos
+Os textos de métodos e conclusão por Leitura instantânea/Dosimetria e faixas de ruído aplicam-se às
+variações de Inspetor. Quando houver mais de uma variação com a mesma classificação de exposição,
+relacionar os cargos nos itens 11 e 13 sem duplicação, em escrita normal (“Inspetor (a) de Alunos” e
+“Inspetor (a) de Alunos - CLT”), mantendo a sigla CLT em maiúsculas. Para dosimetria, buscar o
+DOSÍMETRO do item 21 do PGR e usar a redação “foi realizada Dosimetria, sendo utilizado o
+equipamento ...”; certificado fica amarelo para conferência.
+No item 12, incluir os EPIs de todos os cargos com EPI identificado no PGR, agrupados por setor; cada
+EPI fica em linha própria e com símbolo ✓. Para qualquer Inspetor, aplicar a formatação especial já
+prevista. Se existirem dois Inspetores com EPIs distintos, diferenciá-los expressamente no agrupamento
+para não atribuir um CA ao outro.
+
+11.6. Numeração, sumário, itens 14–16 e limites da alteração
+Os não avaliados não recebem números na lista de conferência; o Word reúne esses casos no item 14
+com motivos literais da planilha. A sequência 14.1, 14.2... é automática e independente da sequência
+10.1...; ambas precisam aparecer no sumário em Título 2. Preservar as regras do V18 para chefias
+CS/CD por código, designados, restritos, redução, abreviações, campos amarelos, ART/anexos e
+encerramento.
+A alteração V19 não reativa conferência posterior de descrições de atividades. As substituições
+“totalmente”, “parcialmente” e “não desenvolve” permanecem manuais no Word. A finalização do item 16,
+incluída na V19.3, é uma função separada e não modifica as súmulas nem os quadros de avaliação.
+
+11.7. Testes mínimos de regressão para a V19
+Verificar ao menos: (1) Inspetor estatutário com dosimetria, (2) Inspetor CLT com dosimetria, (3) Inspetor
+CLT com Leitura instantânea 82,3 dB(A) e eSocial “- / -”, (4) Inspetores CLT e estatutário
+simultaneamente no PGR com valores diferentes, (5) 10.1 e 14.1 automáticos também no sumário, (6)
+chefia por código CS/CD, (7) abreviações e (8) redação de não avaliados segundo V18. Nenhum novo
+teste deve alterar quadros ou descrições sem solicitação expressa.</div></details><details><summary>12. Histórico de versões e regras vigentes — V19.1 a V19.5</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">12. Histórico de versões e regras vigentes — V19.1 a V19.5
+As regras dos capítulos anteriores permanecem vigentes, exceto onde a atualização posterior abaixo
+substitui expressamente uma regra antiga. O propósito é preservar o comportamento do V18 e
+acrescentar apenas o que foi solicitado.
+
+12.1. V19.1 — Restauração do comportamento original do V18
+ A V19.1 foi reconstruída a partir do HTML V18 anterior à extensão dos Inspetores, preservando os
+ fluxos já aprovados de seleção de quadros, chefias por código, abreviações, numeração, não
+ avaliados, sumário e textos-base. A ampliação aceita variações do cargo Inspetor(a) de Alunos,
+ inclusive CLT, sem trocar as rotinas de outras funções.
+ Quando o PGR possuir mais de um perfil de Inspetor, a correspondência deve considerar regime e
+ condição. Não misturar, por exemplo, a avaliação de um Inspetor CLT com a de outro vínculo; se
+ houver ambiguidade, sinalizar a pendência.
+
+12.2. V19.2 — Ruído com valor inteiro e encerramento sem duplicação
+ A leitura da intensidade de ruído do quadro correspondente do PGR deve aceitar valores inteiros e
+ decimais. Exemplo real da E.M Genny Kalil Milego – SEDU: 83 dB(A), Dosimetria, tanto para Inspetor
+ (a) de Alunos quanto para Inspetor (a) de Alunos - CLT.
+ No encerramento, ao inserir os campos automáticos de páginas, o gerador deve retirar corretamente
+ o conteúdo substituído, evitando duplicação de números, datas, palavras ou frases. O total de folhas
+ não deve ser preenchido com um valor fixo.
+
+12.3. V19.3 — Pluralidade de Inspetores, escrita, símbolo ✓ e realce
+ Quando o PGR identificar mais de um perfil de Inspetor aplicável, os itens 11 (métodos) e 13
+ (conclusão) devem apresentar os cargos correspondentes, sem repetir a mesma função e sem trocar
+ CLT por estatutário. A indicação depende da classificação efetiva do ruído de cada perfil.
+ Nos textos corridos dos itens 11, 12 e 13, exibir “Inspetor (a) de Alunos” e “Inspetor (a) de Alunos -
+ CLT”, em maiúsculas e minúsculas como texto normal; CLT deve permanecer em caixa alta. Não
+ alterar a escrita dos títulos na biblioteca original além do que for necessário aos campos aprovados.
+ No item 12, usar o símbolo ✓ antes de cada EPI, em linha própria. Nunca utilizar um caractere de
+ fonte especial que apareça como “ü” ou como outra letra com sinais gráficos.
+ O amarelo de conferência deve ser realce editável do texto no Word (e não uma combinação de
+ realce e sombreamento). O usuário deve poder remover o realce após revisar, sem destruir as
+ bordas ou a formatação dos quadros.
+
+12.4. V19.3 — Finalização opcional do LTCAT após revisão
+ Na primeira geração, os campos de revisão permanecem amarelos. Após abrir o arquivo no Microsoft
+ Word, usar Ctrl+A, F9, atualizar o índice inteiro e salvar o documento com a quantidade real de
+ páginas.
+ No HTML, usar o bloco “Finalizar o LTCAT após a conferência no Word”, selecionar o DOCX
+ revisado e acionar “Finalizar e baixar Word revisado”. Há opção de remover os realces amarelos
+ após a revisão; o preenchimento das células das tabelas deve ser preservado.
+ O fechamento deve utilizar o número real de folhas com concordância feminina: 51 (Cinquenta e
+ uma) folhas; 52 (Cinquenta e duas) folhas; 101 (Cento e uma) folhas; 202 (Duzentas e duas) folhas.
+ O campo numérico NUMPAGES continua automático.
+ A finalização deve priorizar a contagem atualizada exibida no encerramento, sem confiar cegamente
+ nos metadados do arquivo, que podem estar desatualizados. Se o Word não apresentar contagem
+ válida, exigir atualização/salvamento ou conferência manual. Caso haja mudanças posteriores na
+ paginação, repetir a finalização.
+ A finalização é específica de páginas, extenso e realces: não cria uma rotina de conferência
+ automática das descrições de atividades e não autoriza modificação dos quadros V18.
+
+12.5. V19.4 — Nome da unidade conforme o PGR, sem forçar “- SEDU”
+ O nome exibido no LTCAT deve corresponder ao nome da unidade obtido no campo Razão
+ Social/Identificação do PGR, removendo apenas o prefixo institucional “MUNICÍPIO DE SOROCABA
+ –”, quando presente. O campo continua editável na interface para conferência.
+ Não acrescentar automaticamente “- SEDU” nem outra secretaria. Exemplos: “E.M GENNY KALIL
+ MILEGO - SEDU” permanece com SEDU porque consta no PGR; “ATERRO DE INERTES - SEMA”
+ permanece com SEMA. A mesma identificação deve ser utilizada na capa, corpo e nome do arquivo
+ de saída.
+
+12.6. V19.5 — Redação aprovada no item 11 para Dosimetria
+Substituição EXCLUSIVA do trecho anterior “em jornada integral foi” por “sendo”, com vírgula depois de
+“Dosimetria”. Preservar o resto da rotina, a busca do dosímetro, os cargos do PGR, o segundo parágrafo
+e os realces de revisão.
+Texto padrão vigente: Para os cargos Inspetor (a) de Alunos e Inspetor (a) de Alunos - CLT foi realizada
+Dosimetria, sendo utilizado o equipamento [FABRICANTE], modelo [MODELO], número de série [SÉRIE],
+Certificado de Calibração nº [CONFERIR CERTIFICADO].
+O singular “Para o cargo” ou o plural “Para os cargos” depende da quantidade de funções de Inspetor
+pertinentes; fabricante, modelo e série vêm do PGR e o certificado fica destacado em amarelo.</div></details><details><summary>13. Regras de preservação para futuras versões</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">13. Regras de preservação para futuras versões
+ Utilizar sempre a última versão aceita como base e manter número sequencial de versão no nome e
+ na interface do HTML. Qualquer pedido pontual deve gerar somente a alteração solicitada, sem
+ modificar rotinas paralelas.
+ Executar comparação de código entre a versão anterior e a nova e gerar LTCAT com cenários de
+ regressão: Inspetor comum, Inspetor CLT, dois Inspetores no mesmo PGR, dosimetria inteira (83
+ dB(A)), leitura instantânea de 82,3 dB(A), chefia CS/CD, servidor não avaliado e unidades de
+ secretarias diferentes.
+ Na validação, conferir itens 8, 10, 11, 12, 13, 14, 15 e 16; código eSocial, marca/modelo/série,
+ destaque amarelo, campo NUMPAGES, concordância feminina do extenso e ausência de textos
+ duplicados. Não considerar a importação correta do PGR suficiente sem conferir o DOCX produzido.
+ Continuam obrigatórias a conferência pelo responsável técnico e a atualização do índice e dos
+ campos do Word antes da emissão final do LTCAT.</div></details><details><summary>14.1. Item 10 — Código eSocial tabela 24 no quadro individual do risco Ruído</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">14.1. Item 10 — Código eSocial tabela 24 no quadro individual do risco Ruído
+Esta regra está presente no código do gerador LTCAT V19.7, dentro da rotina que atualiza o quadro
+individual do Inspetor(a) de Alunos. A alteração ocorre somente quando a linha “CÓDIGO eSocial tabela
+24” é localizada no quadro da biblioteca Word V18.
+
+REGRA A — Leitura instantânea ACIMA de 80 e ATÉ 85 dB(A)
+Quando a metodologia do quadro correspondente no PGR for “Leitura instantânea”, e o resultado de
+ruído for maior que 80 dB(A) e menor ou igual a 85 dB(A), o gerador mantém o rótulo “CÓDIGO eSocial
+tabela 24”, mas preenche o campo do código com um traço (–) e a descrição também com um traço (–).
+ CÓDIGO eSocial tabela 24
+ –
+ –
+Exemplos: 80,1 dB(A), 81,3 dB(A), 82,3 dB(A) ou 85,0 dB(A), desde que seja LEITURA INSTANTÂNEA.
+O valor exato de 80,0 dB(A) não entra nessa condição.
+
+REGRA B — Acima de 80 dB(A), exceto a situação específica da Regra A
+O código V19.7, para os demais casos em que reconhece ruído maior que 80 dB(A), preenche o campo
+com o código 02.01.001 e a descrição “Ruído”. Isso inclui o caso identificado como Dosimetria acima de
+80 dB(A) e Leitura instantânea acima de 85 dB(A), sujeito à conferência técnica.
+ CÓDIGO eSocial tabela 24
+ Ruído
+ 02.01.001
+Exemplos de comportamento identificado no código: dosimetria de 81,3 dB(A) → 02.01.001 / Ruído;
+leitura instantânea de 86 dB(A) → 02.01.001 / Ruído. O código também gera alerta de revisão técnica
+para essa situação.
+
+REGRA C — Valor de ruído igual ou abaixo de 80 dB(A)
+A rotina localizada no V19.7 não substitui o campo eSocial por essa regra quando o resultado for igual ou
+inferior a 80 dB(A). Neste caso, deve ser preservada a informação existente no quadro/modelo, com
+conferência antes da emissão; não presumir que o código será inserido ou apagado.
+
+REGRA D — Campo inexistente na biblioteca Word
+Se o gerador não localizar uma célula com o rótulo “CÓDIGO eSocial tabela 24”, deve sinalizar a
+pendência: “INSPETOR: campo CÓDIGO eSocial tabela 24 não encontrado no quadro da biblioteca V18.”
+Não inserir automaticamente o código em outra linha da tabela.
+
+ATENÇÃO — LIMITE DA REGRA E CONFERÊNCIA TÉCNICA
+A rotina analisada pertence ao LTCAT V19.7 e está aplicada ao quadro do Inspetor(a) de Alunos
+(incluindo variações do cargo). Não há base neste trecho para afirmar que essa mesma rotina já foi
+aplicada aos quadros de todas as funções ou ao gerador de Insalubridade. A presença do código
+02.01.001 no quadro não significa, isoladamente, caracterização de aposentadoria especial; a
+metodologia, o nível de exposição e o enquadramento devem ser conferidos pelo responsável técnico.
+Texto de alerta emitido pelo código: “ATENÇÃO: código eSocial 02.01.001 selecionado por regra
+informada acima de 80 dB(A). Nível de ação não comprova enquadramento previdenciário; revisão
+técnica obrigatória.”</div></details></div><h2>LTCAT — V19.9</h2><div class="count">13 regras documentadas</div><div class="rule"><strong>1. Importações</strong><p>PGR .docx, relação individual de servidores do Excel .xlsx, LTCAT aprovado .docx como referência e biblioteca Word V18 de quadros atualizáveis obrigatória.</p></div><div class="rule"><strong>2. Biblioteca dos quadros</strong><p>Os quadros do reconhecimento são obtidos da biblioteca V18, não do Word-modelo. É obrigatório identificar o quadro correto por cargo, regime, código, abreviação e súmula.</p></div><div class="rule"><strong>3. GHE e quantidade</strong><p>Conferir cargos e contagens entre GHE, planilha e biblioteca; não inventar cargos nem somar erroneamente variantes.</p></div><div class="rule"><strong>4. Quadros por função</strong><p>Preencher avaliação ambiental, metodologia, EPI/CA e dados ocupacionais de acordo com o quadro da função no PGR.</p></div><div class="rule"><strong>5. Métodos e equipamentos para todas as funções</strong><p>A seção Métodos percorre todas as funções do inventário PGR com dosimetria ou leitura instantânea; não restringir aos Inspetores de Alunos.</p></div><div class="rule"><strong>6. Dosimetria</strong><p>Seja abaixo ou acima de 80 dB(A), redigir texto com nome da função, fabricante, modelo, número de série do dosímetro e [CONFERIR CERTIFICADO] em amarelo.</p></div><div class="rule"><strong>7. Leitura pontual</strong><p>Para leitura instantânea, registrar metodologia real e intensidade. Acima de 80 dB(A), recomendar dosimetria em jornada representativa; não afirmar que foi realizada.</p></div><div class="rule"><strong>8. Ruído e risco previdenciário</strong><p>Critérios previdenciários são próprios do LTCAT. Não copiar automaticamente a conclusão de insalubridade ou fazer equiparação entre NA e limite de tolerância.</p></div><div class="rule"><strong>9. eSocial Tabela 24</strong><p>Respeitar código aplicável e as condições V18 definidas, inclusive tratamentos especiais para leitura instantânea acima de 80 e até 85 dB(A).</p></div><div class="rule"><strong>10. EPI por setor</strong><p>Incluir proteção individual conforme o PGR no item 12 e CA quando disponível. Não presumir eficácia sem registros de uso, treinamento e entrega.</p></div><div class="rule"><strong>11. Conclusão e não avaliados</strong><p>Itens 13 e 14 seguem o LTCAT e referências previdenciárias, mantendo redação e os subtítulos próprios do modelo.</p></div><div class="rule"><strong>12. Sumário e anexos</strong><p>Atualizar índice, páginas e seções; anexos PNG/JPG podem entrar no Word, PDFs podem acompanhar pacote separado conforme suporte do gerador.</p></div><div class="rule"><strong>13. Encerramento</strong><p>A data selecionada define mês/ano e o dia em dois dígitos. Quantidade de folhas e extenso por campos automáticos NUMPAGES/CardText com revisão amarela.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="insalubridade" class="section"><div class="regras-integra"><h3>Texto integral das regras — Insalubridade — regras completas e redações aprovadas</h3><p class="exp">Regras preservadas dos Word aprovados, com redações de métodos, conclusão, quadros e encerramento disponíveis para copiar. As descrições resumidas acima não substituem este texto integral.</p><details open><summary>REGRAS DO GERADOR DE LAUDOS DE INSALUBRIDADE</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">REGRAS DO GERADOR DE LAUDOS DE INSALUBRIDADE
+Escolas Municipais (EM) — Prefeitura de Sorocaba / SEDU
+Documento de especificação funcional e de conferência | Consolidado conforme regras definidas para o gerador HTML
+PRINCÍPIO CENTRAL
+ O PGR é a fonte dos dados variáveis de cada unidade. O Word aprovado pela Prefeitura é utilizado
+ exclusivamente como modelo de estrutura, apresentação e formatação. O gerador não deve transportar
+ informações da escola que serviu como modelo para outra escola.</div></details><details><summary>1. Regras gerais do gerador</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">1. Regras gerais do gerador
+ Regra Especificação
+ Utilizar o Word de Insalubridade da EM Achilles de Almeida como
+ Modelo mestre
+ referência de layout, sem copiar dados da escola.
+ Manter capa, logotipos da BMF e Prefeitura, fonte, margens,
+ Preservação visual espaçamentos, cores, bordas, tabelas, cabeçalho, rodapé,
+ orientações e quebras de seção.
+ Manter ano, “LAUDO TÉCNICO”, “INSALUBRIDADE”, nome da
+ unidade, SEDU e demais elementos; bloco “ELABORAÇÃO” e
+ Capa
+ BMF posicionado próximo à borda inferior conforme modelo
+ ajustado.
+ Importar PGR em Word (.docx). Identificar automaticamente
+ Entrada dados da unidade, GHE, inventário do item 18 e referências
+ legais.
+ Usar nome completo da unidade, CNPJ, CNAE, endereço, bairro,
+ Identificação
+ cidade/UF e secretaria conforme PGR.
+ Somar e relacionar as quantidades por cargo do GHE; não
+ Servidores
+ presumir quantidade a partir do modelo.
+ Emitir Word (.docx) editável, com estrutura aprovada pela
+ Saída
+ Prefeitura.
+ Laudo de Insalubridade - NOME DA UNIDADE - SEDU.docx; não
+ Nome de arquivo
+ duplicar a sigla SEDU.
+ Permitir atualização do sumário, campos e paginação no Microsoft
+ Atualização
+ Word por Ctrl + A e F9.
+ Não produzir DOCX com XML inválido, IDs duplicados ou quadros
+ Integridade
+ quebrados; verificar abertura e paginação.</div></details><details><summary>2. Item 6 — Setores, atividades e número de trabalhadores por cargo</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">2. Item 6 — Setores, atividades e número de trabalhadores por cargo
+ Preencher o quadro por setor e por cargo, na ordem do GHE e do item 18 do PGR.
+ Usar a quantidade de servidores vinculada a cada cargo; conferir a soma com o total do GHE.
+ Inserir a súmula integral de atribuições correspondente a cada função, com a legislação associada quando informada.
+ Manter distinção entre funções estatutárias, CLT, designadas, restritas e outras variações; não consolidar cargos
+ distintos indevidamente.
+ Excluir do laudo qualquer função que não conste no PGR atual da unidade.
+ Para servidores com observação no inventário do PGR (p.ex. restrição), inserir uma linha em branco após a súmula e
+ depois a observação em negrito.
+ A observação precisa existir no campo OBSERVAÇÃO do PGR; a palavra “Restrito(a)” no cargo, isoladamente, não
+ autoriza acrescentar uma observação inventada.
+Exemplo — observação de restrição
+ No momento do levantamento, o (a) servidor (a) encontra-se restrito (a).</div></details><details><summary>3. Item 7 — Reconhecimento dos riscos ambientais por cargo e função</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3. Item 7 — Reconhecimento dos riscos ambientais por cargo e função
+ Gerar um quadro por setor, na mesma sequência apresentada no item 18 do PGR/GHE.
+ Em CARGOS EXPOSTOS, incluir todas e somente as funções daquele setor, na ordem em que constam no PGR.
+ Quando a escola tiver mais ou menos setores que a escola-modelo, adicionar ou excluir quadros sem manter nomes
+ antigos.
+ Numerar sucessivamente 7.1, 7.2, 7.3 etc. — sem repetir a numeração — com número e título em Arial 12, negrito.
+ Preservar visualmente as tabelas, legenda, cores de conclusão e a indicação “VER ITEM 6.”
+ Não caracterizar automaticamente insalubridade apenas pela presença de risco no inventário; exigir fundamento de
+ avaliação e enquadramento aplicável.
+ Exemplo da ordem Setor Cargos vinculados
+ Diretor(a) de Escola; Vice Diretor(a) de
+ 7.1 Diretoria
+ Escola
+ 7.2 Pátio/Sala de Aula Inspetor(a) de Alunos
+ PEB I; PEB I - CLT; PEB II - Educação
+ 7.3 Sala de Aula
+ Física
+ Auxiliar de Administração; Orientador(a)
+ 7.4 Secretaria
+ Pedagógico(a); Secretário(a) de Escola
+
+
+O exemplo acima é ilustrativo: a lista real deve sempre ser extraída de cada PGR.</div></details><details><summary>3.1. Quadro específico — Inspetor(a) de Alunos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3.1. Quadro específico — Inspetor(a) de Alunos
+ Consultar somente a linha do risco físico Ruído no inventário da função Inspetor(a) de Alunos.
+ Extrair: fonte geradora, trajetória/meio de propagação, avaliação ambiental em dB(A), técnica de medição, tipo de
+ exposição, EPI e CA, quando constarem no PGR.
+ Se o PGR indicar “Leitura instantânea”, apresentar “Leitura pontual” na coluna METODOLOGIA DE AVALIAÇÃO do
+ laudo.
+ Se houver dosimetria, manter a identificação correta da técnica e o valor correspondente, sem substituir por leitura
+ pontual.
+ Não levar EPI/CA do modelo para outra unidade sem identificação no PGR da escola.</div></details><details><summary>4. Item 8 — Métodos, técnicas e equipamentos utilizados</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">4. Item 8 — Métodos, técnicas e equipamentos utilizados
+A redação do item 8 depende do resultado e da técnica de avaliação do Inspetor(a) de Alunos. O texto aplicável deve
+permanecer com marca-texto amarelo para revisão no Word final.
+Situação A — Leitura instantânea abaixo de 80 dB(A) [texto integral]
+ Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de
+ Gerenciamento de Risco – PGR – no qual não se identificou a necessidade de avaliação dos riscos físicos,
+ químicos e biológicos neste documento.
+
+
+Situação B — Leitura instantânea acima de 80 dB(A) [texto integral]
+ Para o cargo de Inspetor(a) de Aluno, foi realizada avaliação pontual de ruído por meio de leitura instantânea,
+ sendo identificado nível de pressão sonora superior ao valor de referência do nível de ação. Diante do resultado,
+ recomenda-se a realização de dosimetria de ruído durante jornada representativa de trabalho, visando determinar
+ a exposição ocupacional e verificar a necessidade de adoção de medidas preventivas.
+ Para os demais cargos foram analisados os riscos, conforme identificados e classificados no inventário de Riscos
+ do Programa de Gerenciamento de Risco – PGR – no qual, não indicou a necessidade de avaliação do risco ruído
+ para elaboração neste documento.
+
+
+Situação C — Dosimetria realizada [redação-padrão fornecida]
+ Para o cargo Inspetor (a) de Aluno, foi realizada Dosimetria em jornada integral foi utilizado o equipamento
+ Dosímetro de Ruído Criffer, modelo Sonus 2 Plus, número de série 032003808, Certificado de Calibração nº
+ 007987/23
+
+
+Os dados do equipamento (fabricante, modelo, série e certificado) devem ser conferidos com o PGR e a documentação de
+calibração. A redação-padrão acima somente é aplicável a esse equipamento; não se deve reutilizar série/certificado em
+outro caso.
+Caso a leitura seja exatamente 80,00 dB(A), exigir conferência para definir qual redação aplicar, pois as regras recebidas
+foram formuladas para valores abaixo ou acima de 80 dB(A).</div></details><details><summary>5. Item 9 — Conclusão</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5. Item 9 — Conclusão
+ No parágrafo introdutório do item 9, colocar o nome completo da unidade em negrito, sem mudar o restante da
+ formatação.
+ O texto variável do item 9.1(a) deve corresponder à metodologia e ao resultado do risco ruído da função Inspetor(a) de
+ Alunos.
+ Quando não houver elementos técnicos suficientes, sinalizar a necessidade de revisão; não declarar insalubridade
+ nem neutralização automaticamente.</div></details><details><summary>5.1. Item 9.1(a) — NR-15, Anexo 1: ruído contínuo ou intermitente</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5.1. Item 9.1(a) — NR-15, Anexo 1: ruído contínuo ou intermitente
+Regra A — Leitura instantânea abaixo de 80 dB(A) [texto integral]
+ Os níveis de pressão sonora quantificados estão abaixo dos limites de exposição da NR-15, Anexo I. Desta forma
+ não foi caracterizada Insalubridade por exposição ao agente físico Ruído contínuo ou intermitente, de acordo com
+ o inventário de risco do Programa de Gerenciamento de Riscos PGR.
+
+
+Regra B — Inspetor acima de 80 dB(A), sem conclusão de neutralização [texto integral]
+ Identificou-se o risco físico Ruído Contínuo ou Intermitente nas atividades exercidas pelo cargo de Inspetor (a) de
+ Alunos. As avaliações quantitativas de ruído demonstraram que os níveis de pressão sonora se encontram acima
+ do Nível de Ação (NA), logo, recomenda-se o uso de Protetor Auditivo Tipo Plug.
+ Para os demais cargos os níveis de pressão sonora quantificados estão abaixo dos limites de exposição da NR –
+ 15, anexo I. Desta forma não foi caracterizada Insalubridade por exposição ao agente físico Ruído contínuo ou
+ intermitente, de acordo com o inventário de risco do Programa de Gerenciamento de Riscos PGR.
+
+
+Regra C — Parecer especial condicionado à neutralização comprovada por EPI [texto integral]
+ Os níveis de pressão sonora quantificados estão acima dos limites de exposição da NR-15, Anexo I. Contudo,
+ identificou-se a neutralização da exposição para o cargo Inspetor (a) de Alunos, por meio do uso adequado do
+ Protetor Auricular Tipo Plug, mediante treinamento de uso e fiscalização pelo superior imediato.
+ Para os demais cargos os níveis de pressão sonora quantificados estão abaixo dos limites de exposição da NR –
+ 15, anexo I. Desta forma não foi caracterizada Insalubridade por exposição ao agente físico Ruído contínuo ou
+ intermitente, de acordo com o inventário de risco do Programa de Gerenciamento de Riscos PGR.
+
+
+Regra de segurança técnica do gerador: identificar um protetor auricular no PGR não prova, por si, neutralização efetiva da
+exposição. A opção de Parecer C deve exigir confirmação técnica expressa, com evidências compatíveis com o resultado
+da avaliação e o uso/eficácia do EPI. Não associar automaticamente “acima de 80 dB(A)” a “acima do limite da NR-15”.
+Referência interpretativa: o nível de ação de 80 dB(A) e o limite de tolerância de 85 dB(A) para 8 horas, conforme o Anexo
+1 da NR-15, são marcos distintos. Leituras instantâneas não substituem automaticamente uma avaliação representativa da
+exposição.</div></details><details><summary>6. Item 10 — Referências legais das súmulas</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">6. Item 10 — Referências legais das súmulas
+ Utilizar as referências legais que acompanham o PGR da escola e as atribuições efetivamente existentes.
+ Preservar o formato do item 10 no Word aprovado.
+ Não deixar leis de cargos que não constem na unidade apenas porque fazem parte do documento-modelo.
+ Não acrescentar leis sem base no PGR ou sem conferência documental.</div></details><details><summary>7. Item 11 — Encerramento</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">7. Item 11 — Encerramento
+
+7.1. Data automática por calendário
+ Permitir selecionar a data do encerramento em campo de calendário do gerador.
+ Atualizar a data no encerramento e o mês/ano escrito no texto correspondente.
+ Apresentar o dia com dois dígitos, incluindo zero inicial de 01 a 09; os dias 10 a 31 permanecem como estão.
+ Escrever o mês por extenso em português: por exemplo, “Sorocaba, 06 de outubro de 2026.”
+ Usar a mesma data em todos os campos do encerramento que se refiram à elaboração do laudo.
+
+7.2. Quantidade automática de folhas
+ Não solicitar a digitação manual da quantidade final de páginas como regra padrão.
+ Inserir campo automático do Word para acompanhar o total real de páginas após edição e atualização dos campos.
+ Representar o total também por extenso, no feminino, pois se refere a “folhas”.
+ Aplicar marca-texto amarelo à quantidade numérica e ao texto por extenso, para conferência antes de emitir.
+ Orientar atualização de campos e sumário no Word por Ctrl + A e F9, verificando possíveis alterações de paginação.
+ Número Texto por extenso
+ 21 vinte e uma
+ 22 vinte e duas
+ 27 vinte e sete
+ 51 cinquenta e uma
+ 52 cinquenta e duas</div></details><details><summary>1. Conferir o nome completo da escola, SEDU, endereço, CNPJ, CNAE, bairro e cidade/UF com o PGR.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">1. Conferir o nome completo da escola, SEDU, endereço, CNPJ, CNAE, bairro e cidade/UF com o PGR.</div></details><details><summary>2. Conferir setor, função, vínculo, quantitativo, súmula e observações da tabela do item 6.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">2. Conferir setor, função, vínculo, quantitativo, súmula e observações da tabela do item 6.</div></details><details><summary>3. Confirmar a ordem e composição de todos os quadros do item 7 com o item 18 do PGR.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3. Confirmar a ordem e composição de todos os quadros do item 7 com o item 18 do PGR.</div></details><details><summary>4. Confirmar leitura/dosimetria, valor em dB(A), EPI/CA e técnica de medição do Inspetor.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">4. Confirmar leitura/dosimetria, valor em dB(A), EPI/CA e técnica de medição do Inspetor.</div></details><details><summary>5. Validar o texto selecionado no item 8 e os dados de equipamento/certificado.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5. Validar o texto selecionado no item 8 e os dados de equipamento/certificado.</div></details><details><summary>6. Validar tecnicamente a conclusão do item 9.1(a), sobretudo quando houver proposta de neutralização por EPI.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">6. Validar tecnicamente a conclusão do item 9.1(a), sobretudo quando houver proposta de neutralização por EPI.</div></details><details><summary>8. Atualizar sumário e paginação; conferir data e quantidade de folhas do item 11.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8. Atualizar sumário e paginação; conferir data e quantidade de folhas do item 11.</div></details><details><summary>9. Conferir validade/abrangência da ART e assinatura/responsabilidade técnica da unidade.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9. Conferir validade/abrangência da ART e assinatura/responsabilidade técnica da unidade.</div></details><details><summary>10. Abrir o DOCX no Microsoft Word e verificar integridade, paginação, destaque amarelo e apresentação final.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10. Abrir o DOCX no Microsoft Word e verificar integridade, paginação, destaque amarelo e apresentação final.
+Observação de controle
+Este documento consolida as regras definidas para o gerador. Ele não substitui a análise técnica da NR-15, a comprovação
+da exposição e das medidas de proteção, nem a revisão do responsável técnico antes da emissão do laudo.</div></details><details><summary>9. ATUALIZAÇÃO COMPLEMENTAR — REGRAS EFETIVAMENTE IDENTIFICADAS NO HTML</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9. ATUALIZAÇÃO COMPLEMENTAR — REGRAS EFETIVAMENTE IDENTIFICADAS NO HTML
+Fonte de conferência: Gerador_Insalubridade_Nome_Conforme_PGR.html (código disponível no projeto). As regras 1 a 8
+deste Word original foram preservadas; as seções seguintes registram o comportamento adicional do código, exemplos
+prontos para cópia e diferenças observadas entre regra pretendida e execução atual.
+Controle de versão: o HTML consultado apresenta o título “BMF · Gerador de Insalubridade EM” e anotações
+internas de evolução; não expõe número sequencial verificável. Por esse motivo, este documento não atribui uma
+versão inventada.
+
+9.1. Arquivos de entrada, leitura e mensagens da interface
+ São obrigatórios dois arquivos .docx: PGR atualizado da unidade e modelo Word aprovado de Insalubridade. O HTML
+ lê o conteúdo dos documentos localmente mediante JSZip.
+ Após “Ler PGR e conferir informações”, o sistema exibe nome da unidade, endereço, bairro, total de servidores,
+ relação de cargos e avaliações de ruído por função.
+ O usuário pode alterar nome, endereço, bairro, total, quantidade por cargo e intensidade de ruído na tela antes de
+ gerar. Alterações em ruído em relação ao PGR produzem aviso de conferência.
+ Sem GHE reconhecido o gerador bloqueia o processo: não copia cargos ou quantitativos da escola usada como
+ modelo.
+ Mensagem literal de falha: “Não encontrei as linhas do GHE no PGR; nenhuma informação do Word-modelo será
+ aproveitada como substituta.”
+
+ Mensagem literal de preenchimento: “Confira escola, endereço, bairro e total de servidores.”
+
+ Mensagem literal de bloqueio: “Falta quantidade no GHE: [CARGO] / [SETOR]”.</div></details><details><summary>9.2. Regra do nome da unidade, secretaria e nome do arquivo</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9.2. Regra do nome da unidade, secretaria e nome do arquivo
+ A função de nomeação do arquivo lê o nome digitado ou trazido do PGR, retira somente o prefixo institucional
+ “MUNICÍPIO DE SOROCABA –”, remove caracteres inválidos e gera Laudo de Insalubridade - [NOME DA
+ UNIDADE].docx.
+ A secretaria deve aparecer no nome do arquivo apenas se fizer parte do nome identificado no PGR: não acrescentar
+ “SEDU” artificialmente.
+ Exemplo de saída: Laudo de Insalubridade - E.M GENNY KALIL MILEGO - SEDU.docx
+
+ Exemplo de outra secretaria: Laudo de Insalubridade - ATERRO DE INERTES - SEMA.docx
+
+ATENÇÃO — divergência encontrada no HTML: embora o NOME DO ARQUIVO já respeite a secretaria do PGR, a
+rotina de alteração do CORPO DO WORD ainda usa trechos fixos “EM” e “- SEDU” na identificação e na conclusão.
+Isso exige correção de código para funcionar em outras secretarias, e não pode ser descrito como implementado
+por completo.</div></details><details><summary>10. ITEM 6 — SÚMULAS, GHE, CARGOS E QUANTIDADES</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10. ITEM 6 — SÚMULAS, GHE, CARGOS E QUANTIDADES
+Regra vigente do código: o GHE determina quais linhas de cargo entram no documento e a ordem de apresentação. O
+inventário correspondente fornece a súmula e a observação. A chave prioritária de conferência é SETOR + CARGO, com
+busca alternativa por CARGO somente quando houver uma única correspondência.
+ Reconhecer cabeçalhos SETOR, FUNÇÕES e SERVIDORES em tabela do GHE; considerar células mescladas,
+ normalizando grafia, espaços e acentos.
+ Ler o quantitativo de cada linha do GHE. Se o total consolidado não estiver informado, somar os números das linhas.
+ Cargos repetidos com mesmo setor e mesma função geram erro de duplicidade.
+ Para cada linha do item 6: SETOR em maiúsculas; CARGO em maiúsculas; QUANTIDADE com dois dígitos (ex.: 03);
+ DESCRIÇÃO DAS SÚMULAS recebida do inventário do PGR.
+ Quando não houver súmula, preencher “PENDENTE: SÚMULA NÃO ENCONTRADA NO PGR” e emitir aviso. Não
+ copiar súmula de outra unidade.
+ Se houver campo OBSERVAÇÃO no PGR, inserir UMA linha vazia e depois o texto integral da observação em
+ NEGRITO. Não inventar observação só porque “RESTRITO” consta no título do cargo.
+ Usar o número de linhas efetivamente localizado no GHE; não fixar quantidade de cargos ou setores com base na EM
+ Achilles.
+
+
+ Exemplo de observação pronta para cópia: No momento do levantamento, o (a) servidor (a) encontra-se restrito (a).</div></details><details><summary>11. ITEM 7 — QUADROS POR SETOR E TODAS AS FUNÇÕES</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">11. ITEM 7 — QUADROS POR SETOR E TODAS AS FUNÇÕES
+O HTML atualizado já não restringe a rotina de avaliação de ruído a Inspetor(a) de Alunos. Ele percorre as avaliações de
+risco Ruído Contínuo ou Intermitente associadas a QUALQUER função do item 18 do PGR e cruza os resultados por
+SETOR + CARGO.
+ Criar UM quadro de reconhecimento para cada SETOR do GHE, na ordem original do PGR. Inserir todos os cargos
+ daquele setor em CARGOS EXPOSTOS, separados por vírgula, sem incluir funções inexistentes.
+ Caso o setor contenha avaliação de ruído, utilizar o modelo de quadro com AVALIAÇÃO AMBIENTAL; em caso
+ contrário utilizar o quadro básico do Word aprovado. Preservar a legenda do modelo.
+ Quando várias funções do mesmo setor tiverem a MESMA técnica, valor, EPI, fonte, propagação e periodicidade, o
+ código agrupa em um perfil de exposição, evitando duplicação. Perfis diferentes produzem linhas de ruído distintas no
+ mesmo quadro.
+ Iniciar um quadro de setor por página quando houver mais de um setor, usando o espaço do modelo; preservar
+ quebras de seção para manter os itens 6 e 7 em paisagem e o item 8 em retrato.
+ Os títulos seguem 7.1, 7.2, 7.3 etc. mediante estilo de numeração do Word; o texto da célula deve conter o nome dos
+ cargos, sem gravar numeração fixa adicional. Número/título em Arial 12.
+ Preencher fonte geradora, forma de propagação e periodicidade diretamente do risco do PGR. Se algum dado estiver
+ ausente, mostrar texto de conferência, não informação da escola-modelo.
+ Campo do quadro Como o HTML preenche
+ [CARGO] — [FONTE DO PGR] quando há mais de um cargo no
+ Fonte geradora
+ setor
+ Propagação [FORMA DO PGR] ou Verificar propagação no PGR
+ Periodicidade [PERIODICIDADE DO PGR] ou Verificar periodicidade no PGR
+ [VALOR] dB(A) + SALUBRE — CONFERIR ou CONFERIR
+ Avaliação Ambiental
+ INSALUBRIDADE
+ Metodologia de avaliação Leitura pontual ou Dosimetria
+ EPI utilizado [EPI DO PGR] ou EPI NÃO INFORMADO NO PGR</div></details><details><summary>11.1. Regras de intensidade e texto da avaliação ambiental</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">11.1. Regras de intensidade e texto da avaliação ambiental
+ Ruído Texto literal usado no quadro Condição
+ 79,50 dB(A) Sem caracterização automática por leitura
+ 79,50 dB(A)
+ SALUBRE — CONFERIR pontual.
+ 80,00 dB(A)
+ 80,00 dB(A) Aviso de nível exato; conferir técnica.
+ SALUBRE — CONFERIR
+ 81,30 dB(A) Acima do nível de ação; não equiparar
+ 81,30 dB(A)
+ SALUBRE — CONFERIR automaticamente a LT.
+ 85,00 dB(A) O sistema emite alerta de revisão técnica
+ 85,00 dB(A)
+ SALUBRE — CONFERIR para valores ≥85.
+ 86,00 dB(A) O HTML não determina enquadramento
+ 86,00 dB(A)
+ CONFERIR INSALUBRIDADE final automaticamente.
+
+
+Nota de fidelidade ao código: o texto “CONFERIR INSALUBRIDADE” só aparece no preenchimento do quadro quando
+valor &gt;85; entretanto, o aviso de revisão técnica na interface ocorre para valor ≥85. Esta diferença deve ser preservada no
+registro até eventual correção.
+
+11.2. CÓDIGO eSocial tabela 24 — conferência de implementação
+No HTML de Insalubridade consultado NÃO foi encontrada uma rotina que altere explicitamente a linha “CÓDIGO
+eSocial tabela 24” para 02.01.001 — Ruído, nem a exceção “– / –” do LTCAT. Portanto, não há base para afirmar
+que essa regra já é aplicada aos quadros de Insalubridade.
+ Situação Comportamento verificado
+ Não existe rotina comprovada no HTML para preenchimento
+ Leitura instantânea 82,3 dB(A)
+ dessa linha.
+
+
+ Não existe rotina comprovada no HTML para preenchimento
+ Dosimetria 83,4 dB(A)
+ dessa linha.
+ Regra documentada do LTCAT; NÃO confirmada no
+ Código 02.01.001 — Ruído
+ Insalubridade.
+
+
+A inclusão dessa lógica no gerador de Insalubridade será uma alteração funcional NOVA, se desejada. Não confundir a
+identificação do risco com caracterização de insalubridade ou aposentadoria especial.</div></details><details><summary>12. ITEM 8 — MÉTODOS, TÉCNICAS E EQUIPAMENTOS: REDAÇÕES INTEGRAIS</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">12. ITEM 8 — MÉTODOS, TÉCNICAS E EQUIPAMENTOS: REDAÇÕES INTEGRAIS
+O item 8 é gerado pela avaliação INDIVIDUAL de cada função do PGR. O HTML utiliza os textos abaixo e destaca os
+parágrafos de metodologia em AMARELO para conferência.
+
+12.1. Sem ruído relevante ou com todas as leituras instantâneas abaixo de 80 dB(A)
+ Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de
+ Gerenciamento de Risco – PGR – no qual não se identificou a necessidade de avaliação dos riscos físicos, químicos
+ e biológicos neste documento.
+
+12.2. Leitura instantânea ACIMA de 80 dB(A) — por cargo
+ Para o cargo [CARGO], foi realizada avaliação pontual de ruído por meio de leitura instantânea, sendo identificado
+ nível de pressão sonora superior ao valor de referência do nível de ação. Diante do resultado, recomenda-se a
+ realização de dosimetria de ruído durante jornada representativa de trabalho, visando determinar a exposição
+ ocupacional e verificar a necessidade de adoção de medidas preventivas.
+
+No Word gerado, o nome do cargo e a expressão “recomenda-se a realização de dosimetria de ruído durante jornada
+representativa de trabalho” aparecem em negrito. Substituir [CARGO] pela função exata do PGR.
+
+12.3. Quando há DOSIMETRIA, independente de valor acima/abaixo de 80
+ Para o cargo [CARGO] foi realizada Dosimetria, sendo utilizado o equipamento [FABRICANTE], modelo [MODELO],
+ número de série [SÉRIE], Certificado de Calibração nº [CONFERIR CERTIFICADO].
+
+O código busca a tabela “EQUIPAMENTO” e seleciona a linha cujo tipo contém “DOSÍMETRO”. O fabricante, modelo e
+série são extraídos do PGR; os campos não encontrados ficam com os marcadores acima. O certificado permanece
+pendente mesmo que exista informação semelhante em outro trecho do documento, exigindo revisão individual.
+Exemplo de como preencher, APENAS quando estes dados constarem no PGR da unidade:
+ Para o cargo Inspetor (a) de Alunos foi realizada Dosimetria, sendo utilizado o equipamento INLITE, modelo
+ DOSEMAX, número de série 24122904901B, Certificado de Calibração nº [CONFERIR CERTIFICADO].
+
+12.4. Quando a técnica ou valor exige conferência
+ Para o cargo [CARGO], a avaliação de ruído exige conferência da técnica e dos resultados no PGR.
+
+O gerador utiliza essa redação quando a técnica não é reconhecida, o ruído está ausente ou a leitura instantânea é
+exatamente 80 dB(A), desde que existam outros perfis que demandem metodologia.</div></details><details><summary>12.5. Texto integral para os demais cargos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">12.5. Texto integral para os demais cargos
+ Para os demais cargos foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do
+ Programa de Gerenciamento de Risco – PGR – no qual, não indicou a necessidade de avaliação dos riscos ruído,
+ químicos e biológicos para elaboração neste documento.
+
+Inserido quando houver funções sem uma avaliação de ruído específica, ou avaliações pontuais inferiores a 80 dB(A),
+coexistindo com outras funções que tiveram métodos descritos. Não deve ser duplicado ao atualizar o modelo.
+
+12.6. Avisos de equipamentos e calibração
+ Sem dosímetro no PGR: “Equipamento de dosimetria não localizado no PGR; preencher fabricante, modelo e série.”
+
+
+ Se houver data de validade anterior à atual: o gerador avisa sobre calibração vencida e pede revisão antes da
+ emissão.
+ Não utilizar automaticamente equipamento ou certificado da EM Achilles nem confundir dosímetro com decibelímetro.</div></details><details><summary>13. ITEM 9 — CONCLUSÃO E 9.1(a) RUÍDO: TEXTOS INTEGRAIS</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">13. ITEM 9 — CONCLUSÃO E 9.1(a) RUÍDO: TEXTOS INTEGRAIS
+A conclusão da alínea a) é localizada pelo título da NR-15 Anexo 1, não pelo número do parágrafo do Word-modelo. O
+gerador relaciona todos os cargos com ruído &gt;80 dB(A), inclusive CLT, e só aceita parecer de neutralização após seleção
+e declaração de evidência.
+
+13.1. Há avaliações, porém nenhum valor acima de 80 dB(A)
+ Os níveis de pressão sonora quantificados estão abaixo dos limites de exposição da NR-15, Anexo I. Desta forma
+ não foi caracterizada Insalubridade por exposição ao agente físico Ruído contínuo ou intermitente, de acordo com o
+ inventário de risco do Programa de Gerenciamento de Riscos PGR.
+
+13.2. Ruído acima de 80 dB(A), sem parecer especial de EPI
+ Identificou-se o risco físico Ruído Contínuo ou Intermitente nas atividades exercidas pelo cargo de [CARGO]. As
+ avaliações quantitativas de ruído demonstraram que os níveis de pressão sonora se encontram acima do Nível de
+ Ação (NA), logo, recomenda-se o uso de Protetor Auditivo Tipo Plug.
+
+No caso de mais de um cargo, o código altera a introdução para “pelos cargos [CARGO 1], [CARGO 2]...”. A nomenclatura
+é obtida do PGR, não substituída por “Inspetor” fixo.
+ Para os demais cargos os níveis de pressão sonora quantificados estão abaixo dos limites de exposição da NR – 15,
+ anexo I. Desta forma não foi caracterizada Insalubridade por exposição ao agente físico Ruído contínuo ou
+ intermitente, de acordo com o inventário de risco do Programa de Gerenciamento de Riscos PGR.
+
+13.3. Sem nenhuma avaliação de ruído identificada
+ Não foi identificada exposição ocupacional ao agente físico Ruído Contínuo ou Intermitente nas funções
+ relacionadas no inventário de riscos do PGR da unidade. Desta forma, não foi caracterizada insalubridade por esse
+ agente nas condições informadas.
+
+13.4. Parecer ESPECIAL condicionado à neutralização por EPI
+Esta redação não pode ser selecionada apenas porque consta protetor tipo Plug no PGR. São exigidos marcação da
+função, confirmação geral e campo obrigatório de evidências. Para cada cargo selecionado, o gerador insere o texto
+integral a seguir com o cargo em negrito e parágrafo amarelo:
+ Os níveis de pressão sonora quantificados estão acima dos limites de exposição da NR-15, Anexo I. Contudo,
+ identificou-se a neutralização da exposição para o cargo [CARGO], por meio do uso adequado do Protetor Auricular
+ Tipo Plug, mediante treinamento de uso e fiscalização pelo superior imediato.
+
+Se restarem cargos acima de 80 sem parecer especial, o código ainda acrescenta a redação abaixo, igualmente de
+conferência:
+ Identificou-se o risco físico Ruído Contínuo ou Intermitente nas atividades exercidas pelo(s) cargo(s) [CARGOS]. Os
+ resultados de ruído superaram o nível de ação de 80 dB(A). Recomenda-se avaliar a necessidade de dosimetria
+ representativa e as medidas preventivas aplicáveis.
+
+O gerador ainda alerta o responsável: “Parecer especial de EPI inserido com confirmação manual e deve ser validado pelo
+responsável técnico.”</div></details><details><summary>13.5. Limites e necessidade de validação técnica</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">13.5. Limites e necessidade de validação técnica
+ O código lista funções cujo ruído é &gt;80 dB(A) para textos de nível de ação, porém não caracteriza automaticamente
+ insalubridade pelo valor isolado.
+ Valores &gt;85 dB(A) acionam aviso especial na conclusão; valores ≥85 dB(A) acionam aviso na conferência inicial. Não
+ suprimir estas advertências.
+ A redação de neutralização é um modelo condicionado à comprovação efetiva; não constitui prova de atenuação,
+ treinamento ou fiscalização por si só.</div></details><details><summary>14. ITEM 10 — REFERÊNCIAS LEGAIS DAS SÚMULAS</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">14. ITEM 10 — REFERÊNCIAS LEGAIS DAS SÚMULAS
+ Buscar o trecho do PGR entre “REFERÊNCIAS LEGAIS – SÚMULAS” e a seção de assinatura do responsável.
+ Copiar as linhas de lei tal como encontradas no PGR, eliminando apenas entradas idênticas repetidas. Não criar novas
+ leis ou trazer leis de cargos inexistentes.
+ Substituir as linhas de legislação existentes no Word-modelo; acrescentar linhas quando o PGR tiver mais leis e
+ remover as linhas excedentes do modelo.
+ Se não houver seção ou legislação reconhecível, deixar aviso de revisão; o gerador não deve inventar referências.
+Limitação do código atual: o filtro reconhece principalmente parágrafos iniciados por “LEI” com número. Referências em
+formatos diferentes podem não ser copiadas; por isso a conferência do item 10 é obrigatória.</div></details><details><summary>15. ITEM 11 — ENCERRAMENTO E PAGINAÇÃO AUTOMÁTICA</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">15. ITEM 11 — ENCERRAMENTO E PAGINAÇÃO AUTOMÁTICA
+O HTML disponibiliza campo de calendário para “Data do encerramento (item 11)”. A data altera o mês e ano do parágrafo
+e a linha final “Sorocaba, DD de MÊS de AAAA.”, com zero inicial para os dias 01 a 09.
+ Este Laudo Técnico, de caráter individual, foi elaborado pelo Eng. Walter Dias de Mattos, CREA/SP 5069638393, no
+ mês de [MÊS] de [ANO], encerrando-se em [NUMPAGES] ([NÚMERO POR EXTENSO]) folhas, sendo
+ acompanhado por Valquíria do Carmo Monteiro Afonso, fiscalizadora do contrato.
+
+ Sorocaba, 06 de outubro de 2026.
+
+ A contagem numérica de páginas deve ser um campo automático NUMPAGES do Word, não número do modelo.
+ O código tenta gerar o extenso com o campo NUMPAGES \* CardText, realçado em amarelo; a concordância feminina
+ para “folhas” precisa ser conferida manualmente, pois o campo não garante flexão correta em português.
+ Ao abrir o DOCX: Ctrl+A, F9; atualizar o índice inteiro, conferir a numeração e revisar o extenso (vinte e uma,
+ cinquenta e duas, etc.).
+ O código não implementa uma rotina posterior de finalização como a opção do LTCAT V19.3. Não descrever essa
+ funcionalidade como existente no Insalubridade.</div></details><details><summary>16. CAPA, RODAPÉ, ART, FORMATAÇÃO E INTEGRIDADE</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">16. CAPA, RODAPÉ, ART, FORMATAÇÃO E INTEGRIDADE
+ Preservar logos, capa, tabelas, margens, rodapé, cabeçalho e estrutura do Word aprovado; atualizar os campos
+ variáveis de identificação com base no PGR.
+ O ano da capa é buscado nas primeiras linhas do PGR, quando o texto é reconhecido como um ano de quatro dígitos.
+ O código busca ART numérica nos rodapés do PGR e substitui somente os dígitos nas seções de rodapé do modelo;
+ se não localizar ART, emite aviso para conferir.
+ O HTML corrige identificadores duplicados de parágrafos, gráficos e objetos Word, valida XML, verifica existência de
+ arquivos de estilos e relacionamentos e bloqueia geração com XML inválido.
+ O sumário recebe a lista dos setores efetivos 7.1, 7.2 etc.; ainda precisa da atualização do campo no Microsoft Word
+ para recomputar páginas.
+ O gerador atualiza a numeração 7.x e estilos associados para Arial 12; outras formatações herdadas devem ser
+ conferidas no modelo.</div></details><details><summary>17. REGISTRO DAS ALTERAÇÕES — O QUE PASSOU A SER GERAL</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">17. REGISTRO DAS ALTERAÇÕES — O QUE PASSOU A SER GERAL
+ Regra anterior Comportamento encontrado no HTML atual
+ Atual: qualquer função do item 18 do PGR com a linha de ruído
+ Antes: risco ruído com foco no Inspetor
+ aplicável. Correspondência exata SETOR + CARGO.
+ Atual: um quadro por setor com uma ou mais linhas de risco,
+ Antes: quadro especial do Inspetor
+ agrupando perfis de exposição idênticos.
+ Atual: função de nomeação usa exatamente a unidade do PGR; o
+ Nome do arquivo fixo ou com SEDU acrescentado
+ corpo do documento ainda contém SEDU fixo e requer correção.
+ Atual: buscar DOSÍMETRO no PGR; certificado [CONFERIR
+ Certificado do modelo ou equipamento presumido
+ CERTIFICADO].
+ Atual: gerar conclusão com os cargos reais cuja avaliação de
+ Alínea 9.1(a) somente do Inspetor
+ ruído é &gt;80; neutralização somente após evidência declarada.</div></details><details><summary>18. LISTA DE CONFERÊNCIA ANTES DA EMISSÃO</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">18. LISTA DE CONFERÊNCIA ANTES DA EMISSÃO
+ Confirmar PGR e modelo Word da unidade correta, ano e secretaria; conferir divergência atual de SEDU fixo no corpo
+ do Word.
+ Conferir GHE, setores, cargos, quantidades e total de servidores.
+ Conferir todas as súmulas do item 6, observações, linha em branco e negrito.
+ Conferir um quadro por setor, perfis de ruído, fontes, propagação, periodicidade, metodologia, EPI e valores em dB(A).
+ Confirmar se o texto de avaliação SALUBRE — CONFERIR ou CONFERIR INSALUBRIDADE corresponde à rotina e
+ à avaliação técnica.
+ Conferir textos completos de métodos do item 8, equipamento correto e certificado amarelo.
+ Conferir a conclusão 9.1(a), sobretudo se houver ruído acima de 80/85 dB(A) e parecer condicionado a EPI.
+ Conferir as leis realmente copiadas para o item 10.
+ Conferir ART, data, total de páginas e extenso do encerramento.
+ Atualizar campos e sumário inteiro no Word (Ctrl+A, F9) e inspecionar layout, tabelas e páginas.
+ Não presumir implementação do Código eSocial tabela 24 no Insalubridade sem alteração expressa de código.
+FONTES UTILIZADAS: (1) Regras_Gerador_Insalubridade_Escolas_Municipais(1).docx, preservado integralmente nas
+seções 1 a 8; (2) Gerador_Insalubridade_Nome_Conforme_PGR.html, código extraído e conferido; (3) Regras LTCAT
+V19.7 apenas como referência de FORMATO e PROFUNDIDADE, não como fonte de rotinas do Insalubridade.</div></details></div><h2>Insalubridade</h2><div class="count">14 regras documentadas</div><div class="rule"><strong>1. Modelo aprovado</strong><p>O documento Word aprovado pela Prefeitura serve só para o aspecto visual, com sua capa e quadros; informações variáveis vêm exclusivamente do PGR.</p></div><div class="rule"><strong>2. Item 6</strong><p>Recriar setores, funções, quantidades e súmulas conforme GHE e item 18. Observações/restrições ficam após linha em branco e em negrito.</p></div><div class="rule"><strong>3. Item 7</strong><p>Quadros organizados por setor na mesma ordem do PGR e com todas as funções daquele setor; títulos 7.1, 7.2 etc. em Arial 12, negrito e sem numeração duplicada.</p></div><div class="rule"><strong>4. Quais funções possuem ruído</strong><p>Avaliar todas as funções do item 18 e não apenas Inspetores; extrair intensidade, fonte, tipo e metodologia, EPI identificado e respectivo CA.</p></div><div class="rule"><strong>5. Metodologia da leitura instantânea</strong><p>Quando o inventário informar Leitura instantânea, utilizar 'Leitura pontual' na metodologia do quadro e não fingir que houve dosimetria.</p></div><div class="rule"><strong>6. Item 8: ausência de ruído</strong><p>Quando não houver necessidade de avaliação, usar texto-padrão dos riscos analisados apenas se coerente com os agentes físicos, químicos e biológicos existentes.</p></div><div class="rule"><strong>7. Item 8: leitura instantânea abaixo de 80</strong><p>Usar: 'Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual não se identificou a necessidade de avaliação dos riscos físicos, químicos e biológicos neste documento.'</p></div><div class="rule"><strong>8. Item 8: leitura acima de 80</strong><p>Informar avaliação pontual superior ao nível de ação, com recomendação de dosimetria durante jornada representativa, sem declarar exposição diária por simples leitura instantânea.</p></div><div class="rule"><strong>9. Item 8: dosimetria</strong><p>Para qualquer função e qualquer resultado de dosimetria: 'Para o cargo [FUNÇÃO] foi realizada Dosimetria, sendo utilizado o equipamento [FABRICANTE], modelo [MODELO], número de série [SÉRIE], Certificado de Calibração nº [CONFERIR CERTIFICADO].'</p></div><div class="rule"><strong>10. Item 8: demais cargos</strong><p>Acrescentar, quando cabível, o parágrafo de demais cargos com riscos do PGR que não exigiram avaliação de ruído, químicos ou biológicos. Ambos os parágrafos ficam destacados em amarelo.</p></div><div class="rule"><strong>11. Item 9</strong><p>Nome da unidade em negrito; a alínea 9.1(a) utiliza texto coerente com leitura abaixo de 80, leitura acima do nível de ação, dosimetria e avaliação do Anexo I da NR-15.</p></div><div class="rule"><strong>12. Neutralização por EPI</strong><p>Parecer especial só pode ser selecionado após confirmação técnica de exposição acima do limite pertinente e neutralização efetiva pelo EPI; identificação de Plug/CA isolada não basta.</p></div><div class="rule"><strong>13. Item 10</strong><p>Referências legais das súmulas acompanhando o PGR. Não manter legislação antiga por estar no modelo Word.</p></div><div class="rule"><strong>14. Encerramento</strong><p>Data com dois dígitos, mês por extenso; número de folhas NUMPAGES e extenso CardText, marcados em amarelo. Nome automático: 'Laudo de Insalubridade - [Unidade do PGR].docx'.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/insalubridade/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="periculosidade" class="section"><div class="regras-integra"><h3>Texto integral das regras — Periculosidade — regras completas e redações aprovadas</h3><p class="exp">Regras preservadas dos Word aprovados, com redações de métodos, conclusão, quadros e encerramento disponíveis para copiar. As descrições resumidas acima não substituem este texto integral.</p><details open><summary>BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE
+
+
+REGRAS CONSOLIDADAS — GERADOR DE LAUDOS DE
+PERICULOSIDADE
+Prefeitura de Sorocaba • BMF • Base examinada:
+Gerador_Periculosidade_Unidades_Sem_Enquadramento.html
+Escopo desta documentação: funcionamento do HTML e textos que constam no Word-modelo embutido. Não
+confundir regras implementadas no código com pedidos anteriores ainda não implementados.
+
+PRINCÍPIO CENTRAL E APLICAÇÃO
+ Aplicabilidade — Este HTML gera exclusivamente laudos de unidades cuja avaliação técnica já tenha
+ concluído pela inexistência de enquadramento na NR-16. Não possui lógica para caracterizar funções
+ perigosas ou produzir conclusões positivas de periculosidade.
+ Fontes — O PGR (.docx) fornece identificação, GHE e data do levantamento; o modelo DOCX incorporado
+ define apresentação, base legal, seções, quadros, textos de anexos e fechamento. O usuário pode editar os
+ dados antes de gerar.
+ Bloqueio técnico — Somente autoriza gerar após confirmação expressa de ausência de enquadramento e
+ validação da ART. A conclusão não é inferida automaticamente de uma lista de agentes.</div></details><details><summary>1. Regras gerais — entrada, modelo, interface e saída</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">1. Regras gerais — entrada, modelo, interface e saída
+ Modelo mestre — O DOCX de Periculosidade da CEI 20 Victória Salus Lara – SEDU está incorporado em
+ Base64 na página HTML; o usuário não precisa carregá-lo novamente.
+ Preservação visual — Usar a estrutura do Word embutido: capa, logotipos, cabeçalhos, rodapés, tabelas,
+ seções, textos legais, formatação e assinaturas. O HTML altera campos específicos, não reconstrói todo o
+ laudo.
+ Entrada obrigatória — Selecionar um PGR em formato .docx e clicar em “Ler PGR e preencher
+ automaticamente”. Recusar ausência de arquivo, extensão inválida e DOCX sem word/document.xml.
+ Dados editáveis — A tela permite alterar nome da unidade, endereço, bairro, cidade/UF, data e quantidade
+ por cargo antes da emissão.
+ Data — O campo calendário recebe a data de levantamento que o programa localiza na tabela da empresa
+ BMF do PGR. Se não encontrar, o usuário deve preencher uma data válida.
+ Total — A quantidade total aparece como soma dos cargos, atualizada ao editar qualquer quantidade; se
+ algum campo for apagado, aparecerá PENDENTE.
+ Nome de saída — Laudo de Periculosidade - [NOME DA UNIDADE].docx; remover caracteres inválidos de
+ nome de arquivo. Não forçar a secretaria SEDU no nome.
+ Integridade — Se não localizar cabeçalhos essenciais do GHE, tabela do item 5, conclusão, capa, data no
+ modelo ou o parágrafo de encerramento, interromper a emissão com mensagem de erro em vez de gerar
+ DOCX incompleto.
+ Finalização do Word — Inserir a propriedade de atualização de campos no arquivo; após a geração, abrir
+ no Word, selecionar tudo (Ctrl+A), pressionar F9 e atualizar o índice inteiro.
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE</div></details><details><summary>2. Importação e identificação da unidade pelo PGR</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">2. Importação e identificação da unidade pelo PGR
+ Razão social — Localizar tabela cujo campo Razão Social contenha “MUNICÍPIO DE SOROCABA”, extrair
+ o nome da unidade e remover somente o prefixo institucional “MUNICÍPIO DE SOROCABA –”.
+ Nome e secretaria — Manter no campo editável o nome como consta no PGR, inclusive a secretaria, se
+ estiver no próprio nome. Não acrescentar “– SEDU” automaticamente.
+ Endereço — Ler Endereço, Bairro e Cidade/UF na mesma tabela e permitir alteração na interface. Caso
+ Cidade/UF esteja vazia, a interface usa “Sorocaba – SP” como valor inicial.
+ Número de servidores — No laudo, substituir o campo Número de Servidores (as) pela soma das
+ quantidades conferidas na tela, preenchendo 01–09 com zero à esquerda.
+ CNPJ e CNAE — Atenção: este HTML não atualiza automaticamente o CNPJ e os códigos CNAE do Word-
+ modelo. Os valores permanecem no modelo incorporado; comparar com o PGR antes de emitir para outras
+ unidades.
+ Identificação da BMF — A tabela da empresa responsável, incluindo o engenheiro e CREA, permanece do
+ Word-modelo; conferir se segue aplicável à unidade e ao período.</div></details><details><summary>3. GHE — setores, funções e quantitativos</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3. GHE — setores, funções e quantitativos
+ Tabela de origem — Localizar tabela cujo conteúdo identifique “GRUPO HOMOGÊNEO DE EXPOSIÇÃO”
+ (aceitando grafia alternativa programada). Se faltar, bloquear: “O quadro GHE não foi encontrado no PGR. O
+ sistema não utilizará os cargos do Word-modelo.”
+ Cabeçalho — Reconhecer as colunas SETOR, FUNÇÕES e Nº DE SERVIDORES no cabeçalho do GHE.
+ Se as colunas não forem reconhecidas, não usar cargos do modelo como substituto.
+ Sequência — Preservar a ordem dos registros do GHE. Não ordenar alfabeticamente e não agrupar
+ funções repetidas quando estiverem em linhas distintas.
+ Extração — Cada linha com setor, função e quantidade inteira não negativa vira uma linha de cargo na
+ prévia; o sistema aceita zero como quantidade. Limpa espaços duplicados e separa letras minúsculas
+ grudadas com maiúsculas.
+ Conferência do total — Se o GHE trouxer Número de Servidores e o total declarado for diferente da soma
+ dos cargos, exibir aviso com os dois números; não bloquear automaticamente a importação.
+ Alteração manual — As quantidades podem ser editadas, mas campo vazio, número fracionário ou
+ negativo bloqueia a geração. Não há botão específico para adicionar/remover setor ou função na interface
+ atual.
+ Número de cargos — A confirmação após gerar informa quantos registros de função foram incluídos e
+ quantos servidores somam; essa contagem não representa automaticamente pessoas distintas quando há
+ duplicações no GHE.
+
+Exemplo — conferência do GHE
+ Setor Cargo/Função Servidores Avaliação prevista
+ Não perigosa (após validação
+ Diretoria Diretor(a) de Escola 1
+ técnica)
+ Não perigosa (após validação
+ Sala de Aula PEB I 4
+ técnica)
+ Não perigosa (após validação
+ Secretaria Secretário(a) de Escola 1
+ técnica)
+
+
+Exemplo ilustrativo: os setores, cargos e números reais vêm sempre do PGR da unidade.
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE</div></details><details><summary>4. Item 4 — Atividades e operações perigosas / anexos da NR-16</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">4. Item 4 — Atividades e operações perigosas / anexos da NR-16
+ Origem dos textos — Os parágrafos de anexos são reproduzidos do Word-modelo; esta versão do código
+ NÃO refaz individualmente essas conclusões com base nas atividades de cada cargo.
+ Preservação — Manter os textos integrais do modelo somente após validar que a unidade é realmente sem
+ enquadramento. Os anexos e a legislação permanecem no modelo e não são substituídos por campos
+ dinâmicos.
+
+Anexo 1 — Explosivos [texto integral do modelo]
+ Nas atividades ou operações desenvolvidas pelos servidores não há exposição de risco ocupacional a
+ explosivos, conforme NR-16.
+
+Anexo 2 — Inflamáveis [texto integral do modelo]
+ Nas atividades ou operações desenvolvidas pelos servidores não há exposição de risco ocupacional a
+ inflamáveis, conforme NR-16.
+
+Anexo 3 — Segurança pessoal ou patrimonial [texto integral do modelo]
+ As atividades ou operações desenvolvidas pelos servidores não se enquadram como profissionais de
+ segurança pessoal ou patrimonial, conforme NR-16.
+
+Anexo — Radiações ionizantes ou substâncias radioativas [texto integral do modelo]
+ Nas atividades ou operações desenvolvidas pelos servidores não há exposição de risco ocupacional a
+ radiação ionizante ou substâncias radioativas, conforme NR-16.
+
+Anexo 4 — Energia elétrica [texto integral do modelo]
+ Nas atividades ou operações desenvolvidas pelos servidores não há exposição de risco ocupacional a
+ energia elétrica, conforme NR-16.
+
+ Riscos detectados no PGR — O HTML busca palavras como inflamáveis, explosivos, energia elétrica,
+ eletricidade, radiações ionizantes, arma de fogo, segurança patrimonial e motocicleta. Havendo ocorrências,
+ exibe um alerta para análise técnica; esse alerta não realiza enquadramento ou descaracterização por si só.
+ Limite do rastreio — As palavras são procuradas em tabelas com aparência de quadro de risco e em
+ algumas células iniciais; o rastreio é indicativo, não substitui análise do inventário completo, atividades reais
+ e anexos aplicáveis.</div></details><details><summary>5. Item 5 — Quadro de cargos e funções avaliadas</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5. Item 5 — Quadro de cargos e funções avaliadas
+ Tabela do Word — Identificar a tabela com as colunas SETOR, CARGO OU FUNÇÃO e AVALIAÇÃO
+ (NR-16), apagando as linhas de exemplo e recriando uma linha para cada registro do GHE.
+ Avaliação — Na terceira coluna, preencher literalmente “Não perigosa” em todas as linhas. Isso só é
+ permitido porque o usuário confirmou previamente a análise técnica negativa.
+ Setores mesclados — Mesclar verticalmente, pela propriedade de continuação, a primeira coluna das
+ linhas consecutivas que possuam o mesmo setor. Setores iguais em posições não consecutivas não são
+ reunidos.
+ Formato — Preservar a linha-modelo do Word original para reproduzir bordas e células; marcar a linha do
+ cabeçalho para repetição em páginas seguintes.
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE
+
+
+Modelo de como o quadro deve aparecer
+ SETOR CARGO OU FUNÇÃO AVALIAÇÃO (NR-16)
+ Diretoria Diretor (a) de Escola Não perigosa
+ Sala de Aula PEB I Não perigosa
+ Sala de Aula PEB I - CLT Não perigosa
+
+
+ Limitação — O HTML atual não inclui número de servidores dentro do quadro final do item 5; a quantidade
+ fica disponível na interface e alimenta o total na identificação da unidade.</div></details><details><summary>6. Item 6 — Conclusão [texto integral e automático]</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">6. Item 6 — Conclusão [texto integral e automático]
+ Condição de uso — Usar exclusivamente quando não houver caracterização de periculosidade em
+ qualquer cargo listado no item 5. A caixa de confirmação de responsabilidade é obrigatória.
+
+Texto exato montado pelo código — copiar e adaptar apenas a unidade
+ As atividades desenvolvidas pelos cargos e funções descritas no item 5 do(a) [NOME DA UNIDADE],
+ não caracterizam atividades perigosas, conforme a NR-16.
+
+ Negrito — O nome completo da unidade recebe negrito no parágrafo da conclusão; o restante preserva o
+ estilo do Word.
+ Título — O título CONCLUSÃO é normalizado para fonte Arial tamanho 12; a conclusão começa em nova
+ página após o quadro de cargos, por configuração de quebra de página no título.
+ Texto do modelo substituído — O texto anterior do modelo CEI 20 Victória Salus Lara é totalmente
+ substituído pelo texto acima. Não podem permanecer nomes da escola-modelo neste parágrafo.
+ Sem caracterização positiva — Não há neste gerador texto para “atividade perigosa” nem enquadramento
+ por cargo. Se existir risco com potencial de periculosidade, interromper a emissão e utilizar avaliação técnica
+ e modelo apropriado.</div></details><details><summary>7. Encerramento — data, mês, ano e total de folhas</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">7. Encerramento — data, mês, ano e total de folhas
+ Data da capa — O ano isolado que aparece na capa é substituído pelo ano da data selecionada no
+ calendário.
+ Mês e ano — No parágrafo de encerramento, substituir a expressão “no mês de [mês] de [ano]” pelo mês
+ por extenso em português e ano escolhido no calendário.
+ Dia da data — A rotina atual escreve o dia como número inteiro, sem zero inicial: para 06/10/2026, o
+ resultado será “Sorocaba, 6 de outubro de 2026.”. A exigência anterior de dia com zero é uma melhoria
+ ainda não executada nesta versão.
+ Total de folhas — O gerador substitui a quantidade antiga por um marcador literal “[ATUALIZAR NÚMERO
+ DE FOLHAS]”. Não calcula NUMPAGES nem escreve automaticamente o extenso do total na versão
+ examinada.
+ Realce amarelo — O código remove os realces amarelos de revisão do modelo. Portanto, o campo de
+ número de folhas não fica realçado automaticamente nesta versão.
+
+Texto de encerramento — estrutura literal do modelo, com variáveis
+ Este Laudo Técnico, de caráter individual, foi elaborado pelo Eng. Walter Dias de Mattos, CREA/SP
+ 5069638393, no mês de [MÊS] de [ANO], encerrando-se em [ATUALIZAR NÚMERO DE FOLHAS]
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE
+
+ folhas, sendo acompanhado por Valquíria do Carmo Monteiro Afonso, fiscalizadora do contrato de
+ Segurança e Saúde Ocupacional da Prefeitura de Sorocaba.
+
+ Sorocaba, [DIA] de [MÊS] de [ANO].
+
+ Responsabilidade — O nome do engenheiro, CREA, acompanhamento da fiscalizadora e linhas de
+ assinatura são fixos do modelo. Não importar assinaturas ou responsáveis de outros PGRs
+ automaticamente.
+ Conferência de emissão — Após abrir no Word, contar as páginas efetivas e substituir manualmente o
+ marcador por “N (número por extenso no feminino)” quando necessário. Essa etapa ainda não foi
+ automatizada pelo código atual.</div></details><details><summary>8. Validação da ART — regra obrigatória de bloqueio</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8. Validação da ART — regra obrigatória de bloqueio
+ Onde procura — Buscar padrão “ART: [10 a 16 dígitos]” nos arquivos word/footer*.xml do PGR e do modelo
+ Word incorporado.
+ Condição de emissão — Se a ART não for localizada em qualquer um dos dois documentos, ou se os
+ números não coincidirem exatamente, BLOQUEAR a geração.
+ Mensagem do sistema — A ART do PGR ([NÚMERO OU AUSENTE]) não corresponde à ART anexada ao
+ modelo ([NÚMERO OU AUSENTE]). Para evitar reutilizar uma ART incorreta, esta versão bloqueia a
+ emissão.
+ Confirmação obrigatória — O usuário deve marcar a caixa: “Confirmei que a análise técnica dos cargos e
+ atividades não identificou enquadramento na NR-16 e que a ART do modelo é aplicável a esta unidade.”
+ Nota — A igualdade do número de ART é uma barreira do software, mas não comprova por si só sua
+ abrangência, autenticidade ou aplicabilidade. A conferência técnica continua obrigatória.</div></details><details><summary>9. Regras de formatação e preservação do Word</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9. Regras de formatação e preservação do Word
+ Capa — Substituir o título de unidade do modelo pelo nome em caixa alta, sem modificar os outros
+ elementos da capa.
+ Identificação — Alterar apenas razão social, endereço, bairro, cidade/UF e total de servidores; manter as
+ demais informações do Word até conferência.
+ Cabeçalhos — Forçar Arial 12 nos títulos QUADRO DE CARGOS E FUNÇÕES AVALIADAS, CONCLUSÃO
+ e ENCERRAMENTO.
+ Quebra de página — A seção de conclusão deve iniciar em página própria, depois da tabela de cargos;
+ parágrafos vazios entre quadro e título são removidos quando não contêm propriedades de seção.
+ Campos Word — Ativar atualização de campos no settings.xml; informar Ctrl+A e F9 para atualizar o
+ sumário após baixar.
+ Páginas e sumário — A paginação real pode variar com a quantidade de cargos. Atualizar sumário e
+ quantidade de folhas antes da emissão final.
+ Nomes antigos — A rotina substitui pontos específicos da CEI-modelo, mas não faz uma varredura geral de
+ todas as ocorrências do nome antigo em imagens, cabeçalhos e outros parágrafos. Conferir manualmente.</div></details><details><summary>10. Mensagens, bloqueios e situações de erro</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10. Mensagens, bloqueios e situações de erro
+Situação Regra aplicada
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE
+
+ PGR não selecionado Solicita PGR em Word (.docx).
+ GHE ausente Bloqueia e não aproveita cargos antigos.
+ Cabeçalhos do GHE ausentes Bloqueia importação.
+ GHE sem cargos válidos Bloqueia importação.
+ Total do GHE divergente Emite aviso, permite conferência.
+ Sinal de possível risco NR-16 Emite alerta de revisão; não conclui automaticamente.
+ Campo obrigatório vazio Bloqueia emissão.
+ Quantidade de cargo inválida Bloqueia emissão.
+ Caixa de confirmação desmarcada Bloqueia emissão.
+ ART diferente ou ausente Bloqueia emissão.
+ Tabela/trecho do modelo não encontrado Bloqueia emissão.
+ Informa cargos, servidores e orienta atualizar Word e conferir
+ Geração concluída
+ folhas/ART.</div></details><details><summary>11. Histórico de regras adicionais solicitadas — comparação com o HTML</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">11. Histórico de regras adicionais solicitadas — comparação com o HTML
+Os itens abaixo foram solicitados em conversas anteriores, mas a inspeção do HTML localizado não confirmou
+sua implementação. Permanecem como requisitos pendentes; não devem ser apresentados como
+automações já existentes.
+ Item 4 com subtítulos 4.1, 4.2... — O modelo incorpora os títulos dos anexos, mas não há rotina no HTML
+ que numere automaticamente cada subtítulo como 4.1, 4.2 etc.
+ Data com dois dígitos — A emissão usa o dia numérico sem padStart(2). Necessário adaptar para 06, 07,
+ 08, 09.
+ Quantidade de páginas automática — O encerramento coloca “[ATUALIZAR NÚMERO DE FOLHAS]” e
+ exige digitação manual; não há campo NUMPAGES embutido pela rotina.
+ Extenso feminino das folhas — Não há conversor de total de páginas por extenso no código atual.
+ Destaque amarelo da contagem — O código remove marca-texto amarelo; não o aplica ao número de
+ folhas.
+ Nome do arquivo conforme PGR — Esta regra está implementada; o arquivo de saída usa o nome editado
+ da unidade sem sufixo de secretaria forçado.</div></details><details><summary>1. Confirmar que a unidade não tem atividades enquadráveis na NR-16, por função e atividade real.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">1. Confirmar que a unidade não tem atividades enquadráveis na NR-16, por função e atividade real.</div></details><details><summary>2. Conferir se o PGR importado corresponde à unidade e ao período de levantamento.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">2. Conferir se o PGR importado corresponde à unidade e ao período de levantamento.</div></details><details><summary>3. Comparar nome, secretaria, endereço, bairro, cidade, CNPJ e CNAE com o PGR.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">3. Comparar nome, secretaria, endereço, bairro, cidade, CNPJ e CNAE com o PGR.</div></details><details><summary>4. Conferir todos os setores, cargos e quantitativos conforme o GHE, na ordem original.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">4. Conferir todos os setores, cargos e quantitativos conforme o GHE, na ordem original.</div></details><details><summary>5. Investigar os alertas de inflamáveis, eletricidade, explosivos, radiação, segurança, motocicleta e outros</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">5. Investigar os alertas de inflamáveis, eletricidade, explosivos, radiação, segurança, motocicleta e outros
+riscos.</div></details><details><summary>6. Validar a aplicabilidade dos textos negativos dos anexos e da conclusão.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">6. Validar a aplicabilidade dos textos negativos dos anexos e da conclusão.</div></details><details><summary>7. Conferir a ART do PGR, do Word-modelo e sua abrangência real.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">7. Conferir a ART do PGR, do Word-modelo e sua abrangência real.</div></details><details><summary>8. Abrir o DOCX e verificar quebra de página, quadros, títulos, rodapés, assinaturas e ausência de dados da</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">8. Abrir o DOCX e verificar quebra de página, quadros, títulos, rodapés, assinaturas e ausência de dados da
+escola-modelo.</div></details><details><summary>9. Atualizar o sumário e a paginação no Word usando Ctrl+A e F9.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">9. Atualizar o sumário e a paginação no Word usando Ctrl+A e F9.
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA
+
+ BMF | PREFEITURA DE SOROCABA | REGRAS DO GERADOR DE PERICULOSIDADE</div></details><details><summary>10. Substituir manualmente o marcador de folhas e revisar data e responsável técnico.</summary><button type="button" class="copiar-regra">Copiar texto completo</button><div class="texto-regra">10. Substituir manualmente o marcador de folhas e revisar data e responsável técnico.
+FONTE VERIFICADA: código JavaScript do arquivo
+“Gerador_Periculosidade_Unidades_Sem_Enquadramento.html” e modelo DOCX incorporado no próprio
+HTML. Documento de especificação; não altera o código nem constitui laudo técnico.
+
+ ESPECIFICAÇÃO FUNCIONAL • GERADOR DE PERICULOSIDADE • BASE HTML VERIFICADA</div></details></div><h2>Periculosidade</h2><div class="count">9 regras documentadas</div><div class="rule"><strong>1. Escopo</strong><p>O programa publicado é para unidades sem caracterização de periculosidade; situações perigosas requerem outra análise, não a conclusão padrão.</p></div><div class="rule"><strong>2. Importação</strong><p>PGR Word fornece identificação da unidade, endereço, cidade, GHE, setores, cargos e quantidades.</p></div><div class="rule"><strong>3. Triagem de riscos</strong><p>Verificar indícios de inflamáveis, explosivos, energia elétrica, radiações ionizantes, segurança patrimonial, motocicletas e outras hipóteses NR-16.</p></div><div class="rule"><strong>4. Item 4</strong><p>Manter as subseções 4.1, 4.2 etc. conforme hierarquia do modelo aprovado.</p></div><div class="rule"><strong>5. Item 5</strong><p>Reconstruir cargos, setor e conclusão NR-16 por função conforme o GHE; não transportar nome de outras unidades.</p></div><div class="rule"><strong>6. Item 6</strong><p>Texto de conclusão com nome da unidade em negrito, validado contra condições reais. Não permitir emissão de conclusão negativa por padrão sem confirmação.</p></div><div class="rule"><strong>7. ART</strong><p>Conferir correspondência entre ART do PGR e a ART do modelo. Se ausente ou divergente, bloquear a geração.</p></div><div class="rule"><strong>8. Encerramento</strong><p>Data pelo calendário, dia em dois dígitos; quantidade de folhas com NUMPAGES e número por extenso com CardText destacados em amarelo.</p></div><div class="rule"><strong>9. Word</strong><p>Documento editável mantendo estilo original, sem substituir numeração ou tipografia dos quadros.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/blob/main/periculosidade/index.html" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><section id="pca" class="section"><h2>PCA — Conservação Auditiva</h2><div class="count">9 regras documentadas</div><div class="rule"><strong>1. Versão</strong><p>A página carrega o Gerador_PCA_BMF.html de 06/11/2026, integralmente, inclusive módulos de leitura de PDF, OCR e modelo Word.</p></div><div class="rule"><strong>2. Importação</strong><p>PGR .docx e dosimetrias .pdf, com leitura de texto e OCR quando a extração convencional não localizar informações.</p></div><div class="rule"><strong>3. Elegibilidade</strong><p>Incluir todos os cargos com ruído acima de 80 dB(A) conforme o PGR, inclusive CLT, sem eliminar cargos duplicados de regimes diferentes.</p></div><div class="rule"><strong>4. Correspondência por função</strong><p>Vincular cada cargo do PGR à dosimetria respectiva, observando setor e dados da avaliação.</p></div><div class="rule"><strong>5. Critério de comparação</strong><p>Comparar Lavg/NEN quando identificado o critério Q=5; destacar resultados divergentes ou método incompatível com o PGR para revisão.</p></div><div class="rule"><strong>6. Dados de equipamento</strong><p>Fabricante, modelo, série e certificado devem corresponder à documentação; nunca criar certificado.</p></div><div class="rule"><strong>7. Capa</strong><p>Nome da unidade igual ao PGR e ano na capa; data da dosimetria utilizada como referência para elaboração e encerramento conforme o modelo PCA.</p></div><div class="rule"><strong>8. Audiometria</strong><p>Prever monitorização para exposições a ruído acima do critério definido, conforme PCMSO/PCA e avaliação médica; não automatizar interpretação clínica.</p></div><div class="rule"><strong>9. Saída</strong><p>Gerar Word editável, permitir ajustes e exportar conferência em JSON. Avisos ficam para conferência antes de emitir.</p></div><p><a class="src" href="https://github.com/Poxatheuss/wilsafe-consult/tree/main/pca" target="_blank" rel="noopener noreferrer">Ver código-fonte completo e histórico no GitHub</a></p></section><div class="note"><strong>Conferência final:</strong> valores, métodos, certificados e conclusões precisam seguir os registros do PGR e a avaliação técnica. O total de folhas é calculado pelo Word após a atualização de campos (Ctrl+A, F9); conferir em amarelo o número por extenso.</div></main><script id="regras-integra-script">document.addEventListener('click',async function(ev){const b=ev.target.closest('.copiar-regra');if(!b)return;const t=b.parentElement.querySelector('.texto-regra');if(!t)return;try{await navigator.clipboard.writeText(t.innerText);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar texto completo',1800)}catch(e){const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Texto selecionado — Ctrl+C'}});</script></body></html>
