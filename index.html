@@ -13,7 +13,15 @@
 #aliasesDialog .alias-grid button{padding:7px 12px}
 #aliasHint{margin:12px 0;color:#136645;font-size:13px;white-space:pre-wrap}
 @media(max-width:650px){#aliasesDialog .alias-grid{grid-template-columns:1fr 1fr auto}#aliasesDialog .modal-head{padding:15px}}
-</style></head><body><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.9 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style><style id="bmf-hub-css">
+#bmf-hub-nav{position:sticky;top:0;z-index:99999;display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:9px max(16px,calc((100vw - 1120px)/2));background:#103b43;color:#fff;border-bottom:3px solid #20a178;box-shadow:0 3px 12px #0c2c3540;font:600 13px Arial,sans-serif}
+#bmf-hub-nav .bmf-hub-brand{font-size:14px;font-weight:800;white-space:nowrap}
+#bmf-hub-nav .bmf-hub-links{display:flex;gap:5px;flex-wrap:wrap}
+#bmf-hub-nav a{color:#eefbf7;text-decoration:none;padding:9px 12px;border-radius:7px;display:inline-block;white-space:nowrap}
+#bmf-hub-nav a.is-active,#bmf-hub-nav a[aria-current="page"]{background:#e1f5ea;color:#12523e}
+#bmf-hub-nav a:hover:not(.is-active){background:#ffffff20}
+@media(max-width:600px){#bmf-hub-nav{gap:7px;padding:9px 12px}#bmf-hub-nav .bmf-hub-brand{width:100%;font-size:13px}#bmf-hub-nav a{padding:7px 9px;font-size:12px}}
+</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">V19.9 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelLtcat">LTCAT Word aprovado pela Prefeitura (.docx) — modelo de referência</label><input id="modelLtcat" type="file" accept=".docx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT aprovado acima é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div><div><label for="anexos">Anexos opcionais — ART, dosimetrias (várias páginas)</label><input id="anexos" type="file" accept=".png,.jpg,.jpeg,.pdf" multiple><div class="sub">Imagens são inseridas como páginas antes do encerramento. PDFs são mantidos como arquivos anexos no pacote ZIP complementar, pois não podem ser renderizados com segurança sem conversor de PDF.</div></div></div><p class="sub">Selecione o LTCAT aprovado se quiser usar exatamente o seu arquivo como referência de layout, orientações e campos amarelos. Se deixar vazio, será usado o LTCAT da EM Benedito Cleto já incorporado. O Word dos quadros atualizados é obrigatório e independente do LTCAT aprovado. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -465,15 +473,62 @@ function buildEpiParagraphs(xml,pgr,school,issues){
  if(!result.length){issues.push('O PGR não informou EPI aplicável para as funções; item 12 inserido como PENDENTE.');result.push(newParagraph(xml,'PENDENTE — nenhum EPI identificado no PGR.',{yellow:true,size:12}))}
  return result;
 }
-function buildMethods(xml,pgr,issues){const c=noiseCase(pgr),d=getMeasuringDevice(pgr),v=[],cargos=cargosInspetoresParaTexto(pgr,c.kind);
- if(c.kind==='instant_low')v.push(richParagraph(xml,[{text:'Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de Gerenciamento de Risco – PGR – não se identificou a necessidade de avaliação dos riscos físicos, químicos e biológicos neste documento.'}]));
- else if(c.kind==='instant_mid'||c.kind==='instant_high'){
-  v.push(richParagraph(xml,[{text:cargos.plural?'Para os cargos de ':'Para o cargo de '},{text:cargos.texto,bold:true},{text:', foi realizada avaliação pontual de ruído por meio de leitura instantânea, sendo identificado nível de pressão sonora superior ao valor de referência do nível de ação. Diante do resultado, '},{text:'recomenda-se a realização de dosimetria de ruído durante jornada representativa de trabalho',bold:true},{text:', visando determinar a exposição ocupacional e verificar a necessidade de adoção de medidas preventivas.'}]));v.push(newParagraph(xml,'',{size:12}));v.push(newParagraph(xml,RISK_DEMAIS,{size:12}));
- }else if(c.kind.startsWith('dos_')){
-  const brand=/CRIFFER/i.test(token(d.manufacturer))?'Criffer':d.manufacturer,model=/SONUS 2 PLUS|SONUS II PLUS/.test(token(d.model))?'Sonus 2 Plus':d.model,validDosimeter=d.found;if(!validDosimeter)issues.push('Item 11: o equipamento do PGR não está identificado como dosímetro; conferir antes da emissão.');
-  v.push(richParagraph(xml,[{text:cargos.plural?'Para os cargos ':'Para o cargo '},{text:cargos.texto,bold:true},{text:' foi realizada Dosimetria, sendo utilizado o equipamento '+(validDosimeter?'':'[CONFERIR DOSÍMETRO] ')+brand+', modelo '+model+', número de série '+d.serial+', Certificado de Calibração nº ',yellow:!validDosimeter},{text:'[CONFERIR CERTIFICADO]',yellow:true},{text:'.'}]));v.push(newParagraph(xml,'',{size:12}));v.push(newParagraph(xml,RISK_DEMAIS,{size:12}));issues.push('Item 11: confirme o número do certificado de calibração destacado em amarelo.');
- }else{v.push(newParagraph(xml,'PENDENTE DE CONFERÊNCIA TÉCNICA — metodologia de avaliação não identificada de forma segura no PGR.',{yellow:true,size:12}));issues.push('Item 11: metodologia do ruído não identificada; texto pendente.');}
- return v;
+function buildMethods(xml,pgr,issues){
+ // Mesmas regras de metodologia da Insalubridade, aplicadas a qualquer função com avaliação de ruído no item 18 do PGR.
+ const profiles=(pgr.profiles||[]).filter(p=>Number.isFinite(p.noise) && /DOSIMETRIA|LEITURA INSTANTANEA/.test(token(p.method||'')));
+ const seen=new Set(),valid=[];
+ for(const p of profiles){
+  const key=[token(p.setor||''),token(p.funcao||''),token(p.method||''),p.noise].join('|');
+  if(!seen.has(key)){seen.add(key);valid.push(p);}
+ }
+ const result=[],device=getMeasuringDevice(pgr);
+ const outros='Para os demais cargos foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual, não indicou a necessidade de avaliação dos riscos ruído, químicos e biológicos para elaboração neste documento.';
+ const sem='Foram analisados os riscos, conforme identificados e classificados no inventário de Riscos do Programa de Gerenciamento de Risco – PGR – no qual não se identificou a necessidade de avaliação dos riscos físicos, químicos e biológicos neste documento.';
+ function add(chunks){if(result.length)result.push(newParagraph(xml,'',{size:12}));result.push(richParagraph(xml,chunks,{size:12}));}
+ if(!valid.length){
+  add([{text:sem,yellow:true}]);
+  issues.push('Item 11: nenhuma avaliação de ruído reconhecida no item 18 do PGR. Conferir se existem outras avaliações físicas, químicas ou biológicas aplicáveis.');
+  return result;
+ }
+ const allLowInstant=valid.every(p=>token(p.method||'').includes('LEITURA INSTANTANEA')&&p.noise<80);
+ if(allLowInstant){
+  add([{text:sem,yellow:true}]);
+  return result;
+ }
+ const sorted=[...valid].sort((a,b)=>(a.ordemInventario||0)-(b.ordemInventario||0));
+ for(const p of sorted){
+  const cargo=p.funcao||'[CONFERIR CARGO]',method=token(p.method||'');
+  if(method.includes('DOSIMETRIA')){
+   const found=device.found;
+   add([
+     {text:'Para o cargo '},{text:cargo,bold:true},
+     {text:' foi realizada Dosimetria, sendo utilizado o equipamento '+(found?device.manufacturer:'[CONFERIR FABRICANTE]')+', modelo '+(found?device.model:'[CONFERIR MODELO]')+', número de série '+(found?device.serial:'[CONFERIR SÉRIE]')+', Certificado de Calibração nº ',yellow:true},
+     {text:'[CONFERIR CERTIFICADO]',yellow:true},{text:'.',yellow:true}
+   ]);
+   issues.push('Item 11: conferir fabricante, modelo, série e certificado de calibração da dosimetria para '+cargo+'.');
+  }else if(method.includes('LEITURA INSTANTANEA')){
+    if(p.noise<80) add([
+      {text:'Para o cargo '},{text:cargo,bold:true},{text:' foi realizada avaliação pontual de ruído por leitura instantânea, com resultado de '+String(p.noise).replace('.',',')+' dB(A), abaixo do nível de ação de 80 dB(A).',yellow:true}
+    ]);
+    else if(p.noise>80) add([
+      {text:'Para o cargo '},{text:cargo,bold:true},
+      {text:', foi realizada avaliação pontual de ruído por meio de leitura instantânea, sendo identificado nível de pressão sonora superior ao valor de referência do nível de ação. Diante do resultado, ',yellow:true},
+      {text:'recomenda-se a realização de dosimetria de ruído durante jornada representativa de trabalho',bold:true,yellow:true},
+      {text:', visando determinar a exposição ocupacional e verificar a necessidade de adoção de medidas preventivas.',yellow:true}
+    ]);
+    else {
+      add([{text:'Para o cargo '},{text:cargo,bold:true},{text:', a leitura instantânea registrou exatamente 80 dB(A), valor do nível de ação. Recomenda-se conferir a necessidade de avaliação complementar.',yellow:true}]);
+      issues.push('Item 11: leitura instantânea exatamente 80 dB(A) para '+cargo+' exige conferência.');
+    }
+  }
+ }
+ const assessed=new Set(valid.map(p=>token(p.funcao||'')+'|'+token(p.setor||'')));
+ const remains=(pgr.profiles||[]).some(p=>!assessed.has(token(p.funcao||'')+'|'+token(p.setor||'')));
+ if(remains){
+  add([{text:outros,yellow:true}]);
+  issues.push('Item 11: conferir se os demais cargos realmente não requerem avaliação de outros agentes físicos, químicos ou biológicos.');
+ }
+ return result;
 }
 function buildConclusion(xml,pgr,issues){const c=noiseCase(pgr),out=[],cargos=cargosInspetoresParaTexto(pgr,c.kind);let epi=String(c.profile?.epi||'');let ca=(epi.match(/\bCA\s*[:.]?\s*([0-9.]+)/i)||[])[1]||String(c.profile?.ca||'').match(/[0-9][0-9.]{1,}/)?.[0]||'[CONFERIR]';
  const para=(chunks,opts={})=>out.push(richParagraph(xml,chunks,opts));const simple=t=>para([{text:t}]);
