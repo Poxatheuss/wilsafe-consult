@@ -740,6 +740,38 @@ function replaceHeaderFooter(zip,school,art,oldName){let keys=Object.keys(zip.fi
 function updateHeaderFields(zip){if(!zip.file('word/settings.xml'))return;return zip.file('word/settings.xml').async('string').then(str=>{let d=parse(str),root=d.documentElement;let x=getEls(d,'updateFields')[0];if(!x){x=make(d,'updateFields');root.appendChild(x)}wAttr(x,'val','true');zip.file('word/settings.xml',ser(d))})}
 // Lista dinâmica independente para os quadros 10.N ou os servidores não avaliados 14.N.
 // A numeração Word é dinâmica: ao colar outro quadro, a sequência continua sem editar o número.
+// Estilos de sumário do Word: pontos condutores entre título e página.
+// Não insere pontos literais nos nomes, preservando o campo TOC atualizável.
+async function configurarPontilhadoSumario(dest){
+ const sf=dest.file('word/styles.xml');if(!sf)throw Error('Word de referência sem styles.xml para configurar pontilhado do sumário.');
+ const doc=parse(await sf.async('string')),root=doc.documentElement;
+ const styles=kids(root,'style');let atualizados=0;
+ for(let nivel=1;nivel<=2;nivel++){
+  const candidatos=styles.filter(st=>{
+   const id=token(attr(st,'styleId')||'').replace(/\s/g,'');
+   const nome=token(attr(kids(st,'name')[0],'val')||'').replace(/\s/g,'');
+   return id==='TOC'+nivel||nome==='TOC'+nivel||nome==='SUMARIO'+nivel;
+  });
+  if(!candidatos.length){
+   const st=make(doc,'style');wAttr(st,'type','paragraph');wAttr(st,'styleId','TOC'+nivel);
+   let el=make(doc,'name');wAttr(el,'val','toc '+nivel);st.appendChild(el);
+   el=make(doc,'basedOn');wAttr(el,'val','Normal');st.appendChild(el);
+   root.appendChild(st);candidatos.push(st);
+  }
+  for(const st of candidatos){
+   let pp=kids(st,'pPr')[0];
+   if(!pp){pp=make(doc,'pPr');st.appendChild(pp)}
+   let tabs=kids(pp,'tabs')[0];
+   if(!tabs){tabs=make(doc,'tabs');pp.appendChild(tabs)}
+   // Retira paradas 'direita' anteriores sem apagar recuos e demais estilos.
+   for(const tab of [...kids(tabs,'tab')])if(attr(tab,'val')==='right')tab.remove();
+   const stop=make(doc,'tab');wAttr(stop,'val','right');wAttr(stop,'leader','dot');wAttr(stop,'pos','8500');
+   tabs.appendChild(stop);atualizados++;
+  }
+ }
+ dest.file('word/styles.xml',ser(doc));
+ return atualizados;
+}
 async function encontrarEstiloTitulo2(dest){
  const file=dest.file('word/styles.xml');if(!file)throw Error('Word de referência sem estilos; não consigo vincular os quadros ao sumário.');
  const xml=parse(await file.async('string'));
@@ -871,6 +903,7 @@ async function generateFull(state){const pendencias=pendenciasPlanilha(state.row
  const numIdQuadros=await criarListaAutomaticaQuadros(dest,'10');
  const numIdNaoAvaliados=await criarListaAutomaticaQuadros(dest,'14');
  const estiloSumario=await encontrarEstiloTitulo2(dest);
+ await configurarPontilhadoSumario(dest);
  let processed=0,missing=[],notEval=[];
  for(const row of state.rows){const kind=condition(row.condicao);if(kind==='IGNORAR'){notEval.push(row);continue}
  let chosen=chooseModel(row,allModels);if(chosen.err){missing.push({...row,reason:chosen.err});continue}
