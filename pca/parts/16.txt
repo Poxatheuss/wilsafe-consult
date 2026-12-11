@@ -154,7 +154,22 @@ async function generateBlob(){gather();const records=eligible(),date=$('date').v
  rowsReplace(ts.exchange,2,epigroups,(row,r)=>{const cs=children(row,'tc');['PROTEÇÃO AUDITIVA',blankOr(r.epi),blankOr(r.permanent),blankOr(r.intermittent),blankOr(r.eventual)].forEach((v,i)=>setText(cs[i],v,{yellow:v==='VERIFICAR'}))});
  // Keep each annex on its own page when variable tables change the document length.
  for(const p of children(body,'p').filter(p=>/^ANEXO I{1,2}$/.test(ptext(p).trim()))){let prev=p.previousElementSibling;while(prev&&prev.localName==='p'&&!ptext(prev).trim()&&!els(prev,'drawing').length&&!els(prev,'pict').length&&!els(prev,'sectPr').length){const before=prev.previousElementSibling;prev.remove();prev=before}const pr=setProp(p,'pPr',{});setProp(pr,'pageBreakBefore',{});setProp(pr,'keepNext',{});let next=p.nextElementSibling;while(next&&next.localName==='p'&&!ptext(next).trim()&&!els(next,'drawing').length&&!els(next,'pict').length&&!els(next,'sectPr').length){const after=next.nextElementSibling;next.remove();next=after}}
- cleanIDs(doc);zip.file('word/document.xml',serial(doc));if(zip.file('word/settings.xml')){const settings=parseXML(await zip.file('word/settings.xml').async('string'));setProp(settings.documentElement,'updateFields',{val:'true'});zip.file('word/settings.xml',serial(settings))}
+ cleanIDs(doc);zip.file('word/document.xml',serial(doc));// Sumário: força os pontilhados entre cada título e o número da página no Word.
+ if(zip.file('word/styles.xml')){
+  const styles=parseXML(await zip.file('word/styles.xml').async('string'));
+  for(const style of els(styles,'style')){
+   const styleId=style.getAttributeNS(W,'styleId')||'';
+   if(!/^TOC[1-9]$/i.test(styleId))continue;
+   let pPr=children(style,'pPr')[0];
+   if(!pPr){pPr=node(styles,'pPr');style.appendChild(pPr)}
+   let tabs=children(pPr,'tabs')[0];
+   if(!tabs){tabs=node(styles,'tabs');const before=Array.from(pPr.children).find(x=>['spacing','ind','jc','textAlignment','textDirection','rPr','sectPr'].includes(x.localName));pPr.insertBefore(tabs,before||null)}
+   for(const old of children(tabs,'tab'))old.remove();
+   tabs.appendChild(node(styles,'tab',{val:'right',leader:'dot',pos:'9000'}));
+  }
+  zip.file('word/styles.xml',serial(styles));
+ }
+ if(zip.file('word/settings.xml')){const settings=parseXML(await zip.file('word/settings.xml').async('string'));setProp(settings.documentElement,'updateFields',{val:'true'});zip.file('word/settings.xml',serial(settings))}
  // Fail before download if a serialization problem would make Word repair the file.
  for(const path of Object.keys(zip.files).filter(p=>/\.xml$/.test(p)))parseXML(await zip.file(path).async('string'));
  return{blob:await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6},mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name:'PCA - '+unit.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').trim()+'.docx'};
