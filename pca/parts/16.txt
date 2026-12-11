@@ -101,6 +101,27 @@ function refresh(){gather();let missing=[];for(const r of eligible()){const c=co
  for(const d of state.dos){if(!d.unit||!d.role)missing.push(d.name+': conferir unidade/cargo no PDF');const tokens=key(state.pgr.unit).replace(/sedu|ses/g,'');const dkey=key(d.unit);if(tokens&&!dkey.includes(tokens))missing.push(d.name+': o nome da unidade está abreviado ou diferente; conferir correspondência')}
  if(!eligible().length)missing.push('Nenhum cargo com ruído a partir de 80 dB(A) foi localizado.');$('total').textContent=eligible().reduce((s,r)=>s+(r.quantity||0),0)+' servidores contemplados · '+eligible().length+' cargos';$('filename').textContent='Arquivo: PCA - '+state.pgr.unit+'.docx';$('warnings').innerHTML=missing.length?'<div class="notice"><b>Conferir antes da emissão:</b><ul>'+uniq(missing).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>':'<p class="ok">Dados preenchidos. Pronto para gerar o Word.</p>'}
 function templateTables(doc){const tables=els(doc,'tbl');return{ident:tables.find(t=>norm(txt(t)).includes('razao social')&&!norm(txt(t)).includes('bmf')),results:tables.find(t=>norm(txt(t)).includes('cargo exposto')&&norm(txt(t)).includes('nen')),epi:tables.find(t=>norm(txt(t)).includes('nivel de atenuacao')&&norm(txt(t)).includes('tipo de protetor')),exchange:tables.find(t=>norm(txt(t)).includes('periodicidade de troca do epi'))}}
+// PCA item 8.1: preenchimento da CELULA de resultado conforme a legenda.
+function corResultadoRuido(valor){
+ const n=num(valor);
+ return n===null?null:n>=85?'FF0000':n>=80?'FFFF00':'92D050';
+}
+function colorirCelulaResultado(tc,ruido){
+ const fill=corResultadoRuido(ruido);
+ if(!tc||!fill)return;
+ const tcPr=setProp(tc,'tcPr',{});
+ // Substitui a cor herdada do Word-modelo; nao pinta apenas o texto.
+ for(const old of children(tcPr,'shd'))old.remove();
+ tcPr.appendChild(node(tc.ownerDocument,'shd',{val:'clear',color:'auto',fill}));
+ if(fill==='FF0000'){
+  // Fundo vermelho com texto branco, mantendo divergencia no campo NEN.
+  for(const run of els(tc,'r')){
+   const pr=runPr(run);
+   for(const c of children(pr,'color'))c.remove();
+   setProp(pr,'color',{val:'FFFFFF'});
+  }
+ }
+}
 function rowsReplace(table,start,records,fill){const rows=children(table,'tr'),example=rows[start];if(!example)throw Error('O modelo PCA não tem a linha de dados esperada. Use o modelo incorporado.');for(const r of rows.slice(start))r.remove();for(const record of records){const row=example.cloneNode(true);for(const h of els(row,'trHeight'))h.setAttributeNS(W,'w:hRule','atLeast');fill(row,record);table.appendChild(row)}}
 function cleanIDs(doc){for(const e of Array.from(doc.getElementsByTagName('*'))){for(const a of Array.from(e.attributes)){if(['paraId','textId','anchorId','editId'].includes(a.localName))e.removeAttributeNode(a)}}let i=1;for(const e of Array.from(doc.getElementsByTagName('*'))){if(['docPr','cNvPr'].includes(e.localName)&&e.hasAttribute('id'))e.setAttribute('id',String(i++))}const seen=new Set();for(const b of els(doc,'bookmarkStart')){const id=b.getAttributeNS(W,'id');if(seen.has(id)){for(const end of els(doc,'bookmarkEnd'))if(end.getAttributeNS(W,'id')===id)end.remove();b.remove()}else seen.add(id)}}
 function blankOr(v,yellow=true){return v||'VERIFICAR'}
@@ -127,7 +148,7 @@ async function generateBlob(){gather();const records=eligible(),date=$('date').v
  for(const p of els(doc,'p')){const s=norm(ptext(p));if(s.startsWith('a exposicao ao ruido dos servidores na funcao')){let text='';if(measured.length)text=`A exposição ao ruído dos servidores nas funções de ${uniq(measured.map(r=>r.role)).join('; ')} foi avaliada por meio de Dosimetria de Ruído, contemplando 60% da jornada de trabalho, com os resultados expressos em Lavg dB(A). `;if(instant.length)text+=`Para as funções de ${uniq(instant.map(r=>r.role)).join('; ')}, a técnica de avaliação informada no PGR é: ${uniq(instant.map(r=>r.technique||'VERIFICAR')).join('; ')}. `;text+='As demais funções foram avaliadas por meio de medição instantânea de ruído.';setText(p,text)}if(s.includes('neste programa sera contemplada a funcao'))setText(p,'Neste Programa serão contempladas as funções cujos resultados das avaliações estejam acima do Nível de Ação.');}
  const resultRows=children(ts.results,'tr'),dataIndex=resultRows.findIndex(r=>norm(txt(r)).includes('cargo exposto'))+1;if(dataIndex<=0)throw Error('Quadro de resultados não reconhecido.');
  const hours=uniq(records.map(r=>r.hours).filter(Boolean));setText(children(resultRows[0],'tc')[0],'Carga horária: '+(hours.length===1?hours[0]+' horas/dia':records.map(r=>r.role+': '+r.hours).join('; ')));
- rowsReplace(ts.results,dataIndex,records,(row,r)=>{const cs=children(row,'tc'),red=comparison(r).kind==='error',result=formatDB(r.noise)+' dB(A)',dos=norm(r.technique).includes('dosimetr');[r.role,pad(r.quantity),r.exposure||'VERIFICAR',result+(dos?'\nLavg':''),result,r.technique||'VERIFICAR'].forEach((v,i)=>setText(cs[i],v,{red:red&&[3,4].includes(i)}))});
+ rowsReplace(ts.results,dataIndex,records,(row,r)=>{const cs=children(row,'tc'),red=comparison(r).kind==='error',result=formatDB(r.noise)+' dB(A)',dos=norm(r.technique).includes('dosimetr');[r.role,pad(r.quantity),r.exposure||'VERIFICAR',result+(dos?'\nLavg':''),result,r.technique||'VERIFICAR'].forEach((v,i)=>setText(cs[i],v,{red:red&&[3,4].includes(i)}));colorirCelulaResultado(cs[3],r.noise)});
  rowsReplace(ts.epi,1,records,(row,r)=>{const cs=children(row,'tc');[r.role,blankOr(r.epi),blankOr(r.ca),r.attenuation?(r.attenuation.match(/db/i)?r.attenuation:r.attenuation+' dB(A)'):'VERIFICAR'].forEach((v,i)=>setText(cs[i],v,{yellow:i!==3&&v==='VERIFICAR'}))});
  const epigroups=[];for(const r of records)if(!epigroups.some(x=>x.epi===r.epi&&x.permanent===r.permanent&&x.intermittent===r.intermittent&&x.eventual===r.eventual))epigroups.push(r);
  rowsReplace(ts.exchange,2,epigroups,(row,r)=>{const cs=children(row,'tc');['PROTEÇÃO AUDITIVA',blankOr(r.epi),blankOr(r.permanent),blankOr(r.intermittent),blankOr(r.eventual)].forEach((v,i)=>setText(cs[i],v,{yellow:v==='VERIFICAR'}))});
