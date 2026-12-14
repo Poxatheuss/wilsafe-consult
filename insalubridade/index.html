@@ -442,16 +442,92 @@ function updateSchoolBold(xml,school){const ps=[...xml.getElementsByTagNameNS(NS
  const clone=(txt,bold)=>{const r=oldRun.cloneNode(true);for(const child of [...r.children])if(child.localName!=='rPr')child.remove();let rp=ensure(r,'rPr');for(const b of elementChildren(rp,'b'))b.remove();if(bold)rp.appendChild(el(xml,'b'));let t=el(xml,'t');t.setAttribute('xml:space','preserve');t.textContent=txt;r.append(t);return r};
  for(const n of [...p.children])if(n.localName==='r')n.remove();p.append(clone(parts[0]||'',false),clone(name,true),clone(parts.slice(1).join(m[0])||'',false));return true;
 }
-function pgrReferences(pgr){let arr=[],inside=false;const paras=[...pgr.getElementsByTagNameNS(NS,'body')[0].children].filter(x=>x.localName==='p');for(const p of paras){const s=texts(p).trim(),n=normalize(s);if(n.includes('REFERENCIAS LEGAIS')&&n.includes('SUMULAS')){inside=true;continue}if(inside&&n.includes('ASSINATURA DO S RESPONSAVEL'))break;
- if(inside&&/^LEI\s+(?:MUNICIPAL\s+)?N[º°.]?\s*[0-9]/i.test(n))arr.push(s)}return [...new Set(arr)];}
-function updateReferences(xml,pgr,warnings){const laws=pgrReferences(pgr);if(!laws.length){warnings.push('Referências legais não identificadas no PGR; item 10 precisa ser conferido.');return}
- const body=xml.getElementsByTagNameNS(NS,'body')[0],heading=[...body.children].find(x=>x.localName==='p'&&normalize(texts(x)).includes('REFERENCIAS LEGAIS')&&normalize(texts(x)).includes('SUMULAS'));
- if(!heading){warnings.push('Item 10 não encontrado.');return}
- let legal=[],node=heading.nextSibling;while(node){if(node.localName==='p'&&normalize(texts(node)).includes('ENCERRAMENTO'))break;
- if(node.localName==='p'&&normalize(texts(node)).startsWith('LEI MUNICIPAL'))legal.push(node);node=node.nextSibling}
- if(!legal.length){warnings.push('Itens de leis do modelo não identificados.');return}
- const sample=legal[0].cloneNode(true);laws.forEach((law,i)=>{if(i<legal.length)paraText(legal[i],law);else{let p=sample.cloneNode(true);removeOldBookmarks(p);paraText(p,law);legal.at(-1).parentNode.insertBefore(p,legal.at(-1).nextSibling);legal.push(p)}});
- for(let i=laws.length;i<legal.length;i++)legal[i].remove();}
+// Copiar a seção integral do PGR e os anexos do corpo, sem aproveitar leis/imagens antigas.
+async function updateReferences(xml,pgr,warnings,zip,pgrZip){
+ const body=xml.getElementsByTagNameNS(NS,'body')[0],src=pgr.getElementsByTagNameNS(NS,'body')[0];
+ const isRef=n=>n.localName==='p'&&normalize(texts(n)).includes('REFERENCIAS LEGAIS')&&normalize(texts(n)).includes('SUMULAS');
+ const isEnd=n=>n.localName==='p'&&/^(\d+ )?(ENCERRAMENTO|ASSINATURA(S| DO| DOS| DA| DAS)?)( |$)/.test(normalize(texts(n)))&&texts(n).length<160;
+ const heading=[...body.children].find(isRef),source=[...src.children].find(isRef);
+ if(!heading||!source)throw Error('Referências legais – Súmulas de Atribuições não localizadas no PGR ou no modelo. Nenhuma lei antiga será reaproveitada.');
+ const close=[...body.children].slice([...body.children].indexOf(heading)+1).find(n=>n.localName==='p'&&/^(\d+ )?ENCERRAMENTO$/.test(normalize(texts(n))));
+ if(!close)throw Error('Encerramento não localizado para inserir os anexos do PGR.');
+ const content=[];let afterEnd=false;
+ for(let n=source.nextElementSibling;n&&n.localName!=='sectPr';n=n.nextElementSibling){
+  if(isEnd(n)){afterEnd=true;continue}
+  if(!afterEnd)content.push(n);
+  else if(n.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main','blip').length)content.push(n);
+ }
+ if(!content.some(n=>texts(n).trim()))throw Error('Seção de referências legais do PGR sem texto; confira o arquivo.');
+ const parse=t=>new DOMParser().parseFromString(t,'application/xml');
+ const relPath='word/_rels/document.xml.rels',ctPath='[Content_Types].xml';
+ const rels=parse(await zip.file(relPath).async('string')),sr=parse(await pgrZip.file(relPath).async('string')),ct=parse(await zip.file(ctPath).async('string')),sc=parse(await pgrZip.file(ctPath).async('string'));
+ const rn='http://schemas.openxmlformats.org/package/2006/relationships',rs='http://schemas.openxmlformats.org/officeDocument/2006/relationships',cn='http://schemas.openxmlformats.org/package/2006/content-types',an='http://schemas.openxmlformats.org/drawingml/2006/main',wn='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+ const used=new Set([...rels.documentElement.children].map(x=>x.getAttribute('Id'))),map=new Map();let seq=1,images=0;
+ async function transfer(id){
+  if(map.has(id))return map.get(id);
+  const old=[...sr.documentElement.children].find(x=>x.getAttribute('Id')===id);if(!old)throw Error('Relacionamento ausente no PGR: '+id);
+  let next;do{next='rId'+seq++}while(used.has(next));used.add(next);
+  const rel=rels.importNode(old,true);rel.setAttribute('Id',next);
+  if(old.getAttribute('TargetMode')!=='External'){
+   if(!old.getAttribute('Type').endsWith('/image'))throw Error('Objeto interno não suportado nas referências do PGR: '+old.getAttribute('Type'));
+   const target=old.getAttribute('Target'),parts=(target.startsWith('/')?target.slice(1):'word/'+target).split('/'),stack=[];
+   for(const p of parts){if(p==='..')stack.pop();else if(p!=='.')stack.push(p)}
+   const original=stack.join('/'),entry=pgrZip.file(original);if(!entry)throw Error('Imagem do PGR ausente: '+original);
+   const ext=original.split('.').pop().toLowerCase();let name='insal_pgr_'+next+'.'+ext;while(zip.file('word/media/'+name))name='pgr_'+name;
+   zip.file('word/media/'+name,await entry.async('uint8array'));rel.setAttribute('Target','media/'+name);
+   if(![...ct.documentElement.children].some(x=>x.getAttribute('Extension')===ext)){
+    const def=[...sc.documentElement.children].find(x=>x.getAttribute('Extension')===ext);
+    if(!def)throw Error('Tipo de imagem não identificado: '+ext);ct.documentElement.appendChild(ct.importNode(def,true));
+   }
+  }
+  rels.documentElement.appendChild(rel);map.set(id,next);return next;
+ }
+ // Remapear listas explícitas para preservar marcadores e numeração do PGR.
+ const np='word/numbering.xml',sn=pgrZip.file(np),dn=zip.file(np),numMap=new Map();
+ let sx=sn?parse(await sn.async('string')):null,dx=dn?parse(await dn.async('string')):null;
+ function mapNum(id){
+  if(id==='0')return id;if(numMap.has(id))return numMap.get(id);
+  if(!sx||!dx)throw Error('Numeração das referências legais indisponível.');
+  const n=[...sx.getElementsByTagNameNS(NS,'num')].find(x=>attr(x,'numId')===id);
+  if(!n)throw Error('Lista do PGR não localizada: '+id);
+  const aid=attr(elementChildren(n,'abstractNumId')[0],'val'),a=[...sx.getElementsByTagNameNS(NS,'abstractNum')].find(x=>attr(x,'abstractNumId')===aid);
+  if(!a)throw Error('Definição da lista do PGR não localizada.');
+  const newId=String(1+Math.max(0,...[...dx.getElementsByTagNameNS(NS,'num')].map(x=>Number(attr(x,'numId'))||0))),newAid=String(1+Math.max(0,...[...dx.getElementsByTagNameNS(NS,'abstractNum')].map(x=>Number(attr(x,'abstractNumId'))||0)));
+  const ac=dx.importNode(a,true),nc=dx.importNode(n,true);setWAttr(ac,'abstractNumId',newAid);setWAttr(nc,'numId',newId);setWAttr(elementChildren(nc,'abstractNumId')[0],'val',newAid);
+  const firstNum=elementChildren(dx.documentElement,'num')[0];dx.documentElement.insertBefore(ac,firstNum||null);dx.documentElement.appendChild(nc);numMap.set(id,newId);return newId;
+ }
+ const section=[...body.children].slice([...body.children].indexOf(close)).flatMap(n=>n.localName==='sectPr'?[n]:[...n.getElementsByTagNameNS(NS,'sectPr')])[0];
+ const pg=section?.getElementsByTagNameNS(NS,'pgSz')[0],mg=section?.getElementsByTagNameNS(NS,'pgMar')[0];
+ const maxW=(Number(attr(pg,'w')||11906)-Number(attr(mg,'left')||1701)-Number(attr(mg,'right')||1134))*635;
+ const maxH=(Number(attr(pg,'h')||16838)-Number(attr(mg,'top')||1701)-Number(attr(mg,'bottom')||1134)-300)*635;
+ for(let n=heading.nextElementSibling;n&&n!==close;){const next=n.nextElementSibling;if(n.getElementsByTagNameNS(NS,'sectPr').length)throw Error('Quebra de seção inesperada antes do encerramento; conferir modelo.');n.remove();n=next}
+ for(const n of content){
+  const copy=xml.importNode(n,true);removeOldBookmarks(copy);
+  for(const q of [...copy.getElementsByTagNameNS(NS,'sectPr')])q.remove();
+  for(const q of copy.getElementsByTagNameNS(NS,'numId'))setWAttr(q,'val',mapNum(attr(q,'val')));
+  for(const q of [copy,...copy.getElementsByTagName('*')])for(const at of [...q.attributes])if(at.namespaceURI===rs)q.setAttributeNS(rs,at.name,await transfer(at.value));
+  const drawings=[...copy.getElementsByTagNameNS(wn,'inline'),...copy.getElementsByTagNameNS(wn,'anchor')];
+  if(drawings.length){
+   for(let d of drawings){
+    if(d.localName==='anchor'){
+     const inline=xml.createElementNS(wn,'wp:inline');for(const k of ['distT','distB','distL','distR'])inline.setAttribute(k,'0');
+     for(const c of [...d.children])if(['extent','effectExtent','docPr','cNvGraphicFramePr','graphic'].includes(c.localName))inline.appendChild(c);
+     d.parentNode.replaceChild(inline,d);d=inline;
+    }
+    const ex=d.getElementsByTagNameNS(wn,'extent')[0];if(ex){const w=Number(ex.getAttribute('cx')),h=Number(ex.getAttribute('cy')),factor=Math.min(1,maxW/w,maxH/h);if(factor>0&&factor<1){
+     ex.setAttribute('cx',Math.floor(w*factor));ex.setAttribute('cy',Math.floor(h*factor));
+     for(const x of d.getElementsByTagNameNS(an,'ext'))if(x.hasAttribute('cx')&&x.hasAttribute('cy')){x.setAttribute('cx',Math.floor(Number(x.getAttribute('cx'))*factor));x.setAttribute('cy',Math.floor(Number(x.getAttribute('cy'))*factor))}
+    }}
+    images++;
+   }
+   if(copy.localName==='p'){const pp=ensure(copy,'pPr');setWAttr(ensure(pp,'jc'),'val','center');setWAttr(ensure(pp,'pageBreakBefore'),'val','1');const sp=ensure(pp,'spacing');setWAttr(sp,'before','0');setWAttr(sp,'after','0');setWAttr(sp,'line','240');setWAttr(sp,'lineRule','auto');}
+  }
+  body.insertBefore(copy,close);
+ }
+ setWAttr(ensure(ensure(close,'pPr'),'pageBreakBefore'),'val','1');
+ zip.file(relPath,xmlString(rels));zip.file(ctPath,xmlString(ct));if(dx)zip.file(np,xmlString(dx));
+ warnings.push('Referências legais copiadas integralmente do PGR; '+images+' imagem(ns) importada(s) antes do encerramento. Conferir paginação e formatação final.');
+}
 async function extractPgrArt(zip){const keys=Object.keys(zip.files).filter(k=>/^word\/footer\d*\.xml$/.test(k));for(const k of keys){const xml=new DOMParser().parseFromString(await zip.file(k).async('string'),'application/xml');let m=texts(xml).match(/ART\s*:\s*(\d{10,16})/);if(m)return m[1]}return ''}
 function setItem7StartNewPage(xml){const body=xml.getElementsByTagNameNS(NS,'body')[0],p=[...body.children].find(n=>n.localName==='p'&&normalize(texts(n)).includes('RECONHECIMENTO DOS RISCOS AMBIENTAIS POR CARGO E FUNCAO'));
  if(p){let pp=ensure(p,'pPr'),pb=ensure(pp,'pageBreakBefore');setWAttr(pb,'val','1');return true}return false;}
@@ -664,6 +740,20 @@ function writeNoiseValues(a,warnings){
  if(a.value===80)warnings.push(`Ruído exatamente 80 dB(A) para ${a.cargo}: avaliar critério do nível de ação.`);
  if(methodOf(a)==='outro')warnings.push(`Técnica de medição não identificada para ${a.cargo}: ${a.method||'não informada'}.`);
 }
+function cleanCenteredCell(tc,value){
+ const doc=tc.ownerDocument,ps=elementChildren(tc,'p'),p=ps[0]||el(doc,'p');
+ if(!p.parentNode)tc.appendChild(p);
+ const proto=elementChildren(p,'r').find(r=>texts(r).trim())||elementChildren(p,'r')[0];
+ const rp=proto&&elementChildren(proto,'rPr')[0];
+ for(const n of [...p.children])if(n.localName!=='pPr')n.remove();
+ for(const n of ps.slice(1))n.remove();
+ const pp=ensure(p,'pPr');setWAttr(ensure(pp,'jc'),'val','center');
+ const sp=ensure(pp,'spacing');setWAttr(sp,'before','0');setWAttr(sp,'after','0');
+ const tp=ensure(tc,'tcPr');setWAttr(ensure(tp,'vAlign'),'val','center');
+ const run=el(doc,'r');if(rp)run.appendChild(rp.cloneNode(true));
+ String(value).trim().split(/\r?\n/).forEach((line,i)=>{if(i)run.appendChild(el(doc,'br'));const t=el(doc,'t');t.textContent=line;t.setAttribute('xml:space','preserve');run.appendChild(t)});
+ p.appendChild(run);
+}
 function addRiskRowData(r,a,showCargo,warnings){
  if(!r){warnings.push('Linha de ruído ausente no modelo do quadro: '+a.cargo);return}
  const tcs=elementChildren(r,'tc');
@@ -671,9 +761,10 @@ function addRiskRowData(r,a,showCargo,warnings){
  if(tcs[2])textValue(tcs[2],source);
  if(tcs[3])textValue(tcs[3],a.propagacao||'Verificar propagação no PGR');
  if(tcs[5])textValue(tcs[5],a.periodicidade||'Verificar periodicidade no PGR');
- if(tcs[6])textValue(tcs[6],a.value===null?'VALOR NÃO INFORMADO — CONFERIR':a.value.toFixed(2).replace('.',',')+' dB(A)\n'+(a.value>85?'CONFERIR INSALUBRIDADE':'SALUBRE — CONFERIR'));
- if(tcs[7])textValue(tcs[7],methodOf(a)==='instantanea'?'Leitura pontual':methodOf(a)==='dosimetria'?'Dosimetria':'TÉCNICA NÃO LOCALIZADA NO PGR');
- if(tcs[8])textValue(tcs[8],a.epi||'EPI NÃO INFORMADO NO PGR');
+ if(tcs[6])cleanCenteredCell(tcs[6],a.value===null?'VALOR NÃO INFORMADO':a.value.toFixed(2).replace('.',',')+' dB(A)\n'+(a.value>85?'REVISÃO TÉCNICA':'SALUBRE'));
+ if(tcs[6]&&a.value!==null&&a.value>85){const sh=ensure(ensure(tcs[6],'tcPr'),'shd');setWAttr(sh,'fill','FF0000');}
+ if(tcs[7])cleanCenteredCell(tcs[7],methodOf(a)==='instantanea'?'Leitura pontual':methodOf(a)==='dosimetria'?'Dosimetria':'TÉCNICA NÃO LOCALIZADA NO PGR');
+ if(tcs[8])cleanCenteredCell(tcs[8],(a.epi||'EPI NÃO INFORMADO NO PGR').trim());
  return r;
 }
 // Um quadro por SETOR na ordem do GHE, contendo todas as funções do setor.
@@ -808,7 +899,7 @@ $('gerar').addEventListener('click',async()=>{try{
  const count=applyItem6(xml,roles,warnings),groupCount=applyItem7(xml,roles,selectedNoiseTables,warnings);setItem7StartNewPage(xml);
  replaceItem8(xml,pgr,noiseAssessments,roles,warnings);
  const dataFinal=dataEncPartes();if(!dataFinal)throw Error('Selecione uma data válida para o encerramento.');
- atualizarEncerramento(xml,dataFinal,warnings);updateReferences(xml,pgr,warnings);
+ atualizarEncerramento(xml,dataFinal,warnings);await updateReferences(xml,pgr,warnings,zip,pgrZip);
  if(!updateSchoolBold(xml,short))warnings.push('Conferir nome da unidade em negrito na conclusão do item 9.');
  replaceItem9a(xml,noiseAssessments,selected,warnings);
  refreshToc(xml,roles,warnings);await syncPgrArt(zip,pgrZip,warnings);await fixNumberingArial12(zip,xml,warnings);
