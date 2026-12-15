@@ -57,7 +57,7 @@ function nomeAutomaticoLaudo(unidade){
  // A secretaria faz parte do nome extraído do PGR, sem sufixo fixo.
  let nome=String(unidade||'').trim().replace(/^MUNIC[IÍ]PIO DE SOROCABA\s*[–-]\s*/i,'').trim();
  nome=nome.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').replace(/[. ]+$/g,'').trim();
- return 'Laudo de Insalubridade - '+(nome||'Nome da Unidade')+'.docx';
+ return 'LI - '+(nome||'Nome da Unidade')+'.docx';
 }
 function atualizarNomeArquivo(){const preview=$('nomeArquivoPrev');if(preview)preview.textContent=nomeAutomaticoLaudo($('escola').value)}
 $('escola').addEventListener('input',atualizarNomeArquivo);
