@@ -496,6 +496,20 @@ async function updateReferences(xml,pgr,warnings,zip,pgrZip){
   const ac=dx.importNode(a,true),nc=dx.importNode(n,true);setWAttr(ac,'abstractNumId',newAid);setWAttr(nc,'numId',newId);setWAttr(elementChildren(nc,'abstractNumId')[0],'val',newAid);
   const firstNum=elementChildren(dx.documentElement,'num')[0];dx.documentElement.insertBefore(ac,firstNum||null);dx.documentElement.appendChild(nc);numMap.set(id,newId);return newId;
  }
+ // Referências: usar exclusivamente os estilos e propriedades do modelo de destino.
+ const destPars=[];for(let n=heading.nextElementSibling;n&&n!==close;n=n.nextElementSibling)if(n.localName==='p'&&texts(n).trim())destPars.push(n);
+ const isLaw=p=>/^\s*[•●▪\-]?\s*Lei\b/i.test(texts(p));
+ const introSample=destPars.find(p=>normalize(texts(p)).startsWith('AS SUMULAS DE ATRIBUICOES'));
+ const endSample=destPars.find(p=>normalize(texts(p)).startsWith('A FUNDAMENTACAO LEGAL')||normalize(texts(p)).startsWith('AS LEGISLACOES ACIMA'));
+ const lawSample=destPars.find(isLaw);
+ if(!introSample||!lawSample)throw Error('Modelo LI sem parágrafos de referência legal para reproduzir a formatação.');
+ function formatLegalParagraph(p){
+  const law=isLaw(p),ending=normalize(texts(p)).startsWith('A FUNDAMENTACAO LEGAL')||normalize(texts(p)).startsWith('AS LEGISLACOES ACIMA');
+  const sample=law?lawSample:(ending&&endSample?endSample:introSample);
+  const old=elementChildren(p,'pPr')[0],sp=elementChildren(sample,'pPr')[0];if(old)old.remove();if(sp)p.insertBefore(sp.cloneNode(true),p.firstChild);
+  const sr=[...sample.getElementsByTagNameNS(NS,'r')].find(r=>texts(r).trim()),rp=sr&&elementChildren(sr,'rPr')[0];
+  for(const r of p.getElementsByTagNameNS(NS,'r')){const old=elementChildren(r,'rPr')[0];if(old)old.remove();if(rp)r.insertBefore(rp.cloneNode(true),r.firstChild);if(law){const pr=ensure(r,'rPr');setWAttr(ensure(pr,'b'),'val','1');}}
+ }
  const section=[...body.children].slice([...body.children].indexOf(close)).flatMap(n=>n.localName==='sectPr'?[n]:[...n.getElementsByTagNameNS(NS,'sectPr')])[0];
  const pg=section?.getElementsByTagNameNS(NS,'pgSz')[0],mg=section?.getElementsByTagNameNS(NS,'pgMar')[0];
  const maxW=(Number(attr(pg,'w')||11906)-Number(attr(mg,'left')||1701)-Number(attr(mg,'right')||1134))*635;
@@ -504,7 +518,8 @@ async function updateReferences(xml,pgr,warnings,zip,pgrZip){
  for(const n of content){
   const copy=xml.importNode(n,true);removeOldBookmarks(copy);
   for(const q of [...copy.getElementsByTagNameNS(NS,'sectPr')])q.remove();
-  for(const q of copy.getElementsByTagNameNS(NS,'numId'))setWAttr(q,'val',mapNum(attr(q,'val')));
+  if(copy.localName==='p'&&texts(copy).trim()&&!copy.getElementsByTagNameNS(NS,'drawing').length&&!copy.getElementsByTagNameNS(NS,'pict').length)formatLegalParagraph(copy);
+  else for(const q of copy.getElementsByTagNameNS(NS,'numId'))setWAttr(q,'val',mapNum(attr(q,'val')));
   for(const q of [copy,...copy.getElementsByTagName('*')])for(const at of [...q.attributes])if(at.namespaceURI===rs)q.setAttributeNS(rs,at.name,await transfer(at.value));
   const legacyImages=[...copy.getElementsByTagNameNS('urn:schemas-microsoft-com:vml','imagedata')];images+=legacyImages.length;
   const drawings=[...copy.getElementsByTagNameNS(wn,'inline'),...copy.getElementsByTagNameNS(wn,'anchor')];
