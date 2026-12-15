@@ -838,6 +838,26 @@ function applyItem7(xml,source,assessments,warnings){
   const tc=elementChildren(head,'tc')[1];textValue(tc,g.roles.map(r=>r.cargo.toUpperCase()).join(', '));
   const p=elementChildren(tc,'p')[0];if(p){forceArial12(p);for(const run of p.getElementsByTagNameNS(NS,'r'))for(const n of run.getElementsByTagNameNS(NS,'t'))n.textContent=n.textContent.replace(/^\s*7\.\d+\.?\s*/,'')}
   setCell(sect,1,g.setor.toUpperCase());
+  // Concordância dos rótulos do quadro pela quantidade de cargos distintos, não de servidores.
+  const singular=new Set(g.roles.map(r=>normalize(r.cargo)).filter(Boolean)).size===1;
+  const pairs=[['cargos expostos','cargo exposto'],['funções expostas','função exposta'],['cargos avaliados','cargo avaliado'],['funções avaliadas','função avaliada'],['respectivos cargos','respectivo cargo']];
+  for(const p of t.getElementsByTagNameNS(NS,'p')){
+   if(tc.contains(p))continue;
+   const nodes=[...p.getElementsByTagNameNS(NS,'t')];if(!nodes.length)continue;
+   // Alterar apenas os trechos conhecidos, conservando os runs e seus estilos.
+   for(const [plural,single] of pairs){
+    const from=singular?plural:single,to=singular?single:plural;
+    const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from+')(?=$|[^A-Za-zÀ-ÿ])','gi');
+    const full=nodes.map(n=>n.textContent).join('');
+    const matches=[...full.matchAll(re)].reverse();
+    for(const m of matches){
+     const start=m.index+m[1].length,end=start+m[2].length;
+     const replacement=m[2]===m[2].toUpperCase()?to.toUpperCase():m[2][0]===m[2][0].toUpperCase()?to[0].toUpperCase()+to.slice(1):to;
+     let offset=0,inserted=false;
+     for(const n of nodes){const v=n.textContent,next=offset+v.length;if(next>start&&offset<end){const a=Math.max(0,start-offset),b=Math.min(v.length,end-offset);n.textContent=v.slice(0,a)+(inserted?'':replacement)+v.slice(b);inserted=true;}offset=next;}
+    }
+   }
+  }
   if(useNoise){
    const originalRow=rows(t).find(x=>normalize(cells(x)[0])==='FISICO'&&normalize(cells(x).join(' ')).includes('RUIDO'));
    if(!originalRow)throw Error('Quadro com linha de ruído não localizada no modelo.');
