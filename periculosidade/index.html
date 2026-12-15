@@ -104,12 +104,9 @@ function insertWordFieldWord(para,xml,instruction){
 function monthDates(xml,human,name){
  const ps=[...xml.getElementsByTagNameNS(W,'p')],para=ps.find(x=>normalize(txt(x)).startsWith('ESTE LAUDO TECNICO DE CARATER INDIVIDUAL'));
  if(!para)throw Error('Parágrafo de encerramento não encontrado.');
- const t=txt(para).replace(/no mês de\s+[a-zçáàãéêíóú]+\s+de\s+20\d{2}/i,'no mês de '+human.month+' de '+human.year);
- const m=/(encerrando-se\s+em\s*)(?:\d+\s*\([^)]+\)|\[ATUALIZAR NÚMERO DE FOLHAS\])(\s+folhas?)/i.exec(t);
- if(!m)throw Error('Quantidade de folhas não localizada no encerramento do Word aprovado.');
- const first=t.slice(0,m.index+m[1].length),last=m[2]+t.slice(m.index+m[0].length);
+ const last=' folhas, sendo acompanhado por Valquíria do Carmo Monteiro Afonso, fiscalizadora do contrato.';
  const editor=replaceParaRuns(para);if(!editor)throw Error('Não foi possível atualizar o encerramento.');
- editor.append(editor.run(first,false));
+ editor.append(editor.run('Este ',false),editor.run('Laudo Técnico',true),editor.run(', de caráter individual, foi elaborado pelo Eng. Walter Dias de Mattos, CREA/SP 5069638393, no mês de '+human.month+' de '+human.year+', encerrando-se em ',false));
  insertWordFieldWord(para,xml,'NUMPAGES');
  const open=editor.run(' (',false),close=editor.run(')',false);
  for(const run of [open,close]){let pr=children(run,'rPr')[0]||run.insertBefore(el(xml,'rPr'),run.firstChild);let h=el(xml,'highlight');h.setAttributeNS(W,'w:val','yellow');pr.append(h)}
