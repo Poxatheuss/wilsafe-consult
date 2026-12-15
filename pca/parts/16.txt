@@ -173,7 +173,7 @@ async function generateBlob(){gather();const records=eligible(),date=$('date').v
  if(zip.file('word/settings.xml')){const settings=parseXML(await zip.file('word/settings.xml').async('string'));setProp(settings.documentElement,'updateFields',{val:'true'});zip.file('word/settings.xml',serial(settings))}
  // Fail before download if a serialization problem would make Word repair the file.
  for(const path of Object.keys(zip.files).filter(p=>/\.xml$/.test(p)))parseXML(await zip.file(path).async('string'));
- return{blob:await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6},mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name:'PCA - '+unit.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').trim()+'.docx'};
+ return{blob:await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6},mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),name:'PCA - '+unit.replace(/^EM\s+/i,'').replace(/\s*[-–—]\s*SEDU\s*$/i,'').trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').trim()+'.docx'};
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 // A copia local em memoria impede que o processamento dependa novamente do arquivo externo.
