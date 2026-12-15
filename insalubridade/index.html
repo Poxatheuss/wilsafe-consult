@@ -813,7 +813,7 @@ function addRiskRowData(r,a,showCargo,warnings){
 function applyItem7(xml,source,assessments,warnings){
  const list=new Map();for(const r of source){let key=normalize(r.setor);if(!list.has(key))list.set(key,{setor:r.setor,roles:[]});list.get(key).roles.push(r)}
  const groups=[...list.values()],body=xml.getElementsByTagNameNS(NS,'body')[0],ts=tables(xml);
- const isRisk=t=>{const r=rows(t)[0];return !!r&&normalize(cells(r)[0])==='CARGOS EXPOSTOS'};
+ const isRisk=t=>{const r=rows(t)[0];return !!r&&['CARGOS EXPOSTOS','CARGO EXPOSTO'].includes(normalize(cells(r)[0]))};
  const bases=ts.filter(isRisk),basic=bases.find(t=>!normalize(texts(t)).includes('AVALIACAO AMBIENTAL')),noiseBase=bases.find(t=>normalize(texts(t)).includes('AVALIACAO AMBIENTAL'));
  const legend=ts.find(t=>rows(t)[0]&&normalize(cells(rows(t)[0])[0])==='LEGENDA');
  if(!bases.length||!legend)throw Error('Quadros do item 7 / legenda não encontrados no modelo aprovado.');
@@ -833,7 +833,7 @@ function applyItem7(xml,source,assessments,warnings){
   if(useNoise&&!noiseBase)throw Error('O modelo não possui quadro de ruído para o setor '+g.setor);
   if(!useNoise&&!basic)throw Error('O modelo não possui quadro original sem avaliação ambiental para o setor '+g.setor);
   const t=(useNoise?noiseBase:basic).cloneNode(true);removeOldBookmarks(t);
-  const rr=rows(t),head=rr.find(r=>normalize(cells(r)[0])==='CARGOS EXPOSTOS'),sect=rr.find(r=>normalize(cells(r)[0])==='SETOR');
+  const rr=rows(t),head=rr.find(r=>['CARGOS EXPOSTOS','CARGO EXPOSTO'].includes(normalize(cells(r)[0]))),sect=rr.find(r=>normalize(cells(r)[0])==='SETOR');
   if(!head||!sect)throw Error('Estrutura do quadro de setor inválida.');
   const tc=elementChildren(head,'tc')[1];textValue(tc,g.roles.map(r=>r.cargo.toUpperCase()).join(', '));
   const p=elementChildren(tc,'p')[0];if(p){forceArial12(p);for(const run of p.getElementsByTagNameNS(NS,'r'))for(const n of run.getElementsByTagNameNS(NS,'t'))n.textContent=n.textContent.replace(/^\s*7\.\d+\.?\s*/,'')}
@@ -866,6 +866,18 @@ function applyItem7(xml,source,assessments,warnings){
     // Chamada com o nó de linha real, sem depender do texto do cargo "Inspetor".
     addRiskRowData(current,n,g.roles.length>1,warnings);
    });
+  }
+  // Conferência final do quadro: escrever o cabeçalho diretamente na célula original.
+  setCell(head,0,singular?'CARGO EXPOSTO':'CARGOS EXPOSTOS');
+  for(const row of rows(t)){
+   if(normalize(cells(row)[0])!=='CONCLUSAO')continue;
+   const cols=elementChildren(row,'tc');
+   if(!normalize(texts(row)).includes('ATIVIDADES'))continue;
+   for(const cell of cols.slice(1)){
+    const value=normalize(texts(cell));
+    if(value==='SALUBRE')textValue(cell,'SALUBRES');
+    if(value==='INSALUBRE')textValue(cell,'INSALUBRES');
+   }
   }
   if(i>0)body.insertBefore(makePageBreak(xml),oldEnd);
   body.insertBefore(t,oldEnd);body.insertBefore(el(xml,'p'),oldEnd);
