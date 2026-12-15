@@ -847,7 +847,7 @@ function applyItem7(xml,source,assessments,warnings){
    // Alterar apenas os trechos conhecidos, conservando os runs e seus estilos.
    for(const [plural,single] of pairs){
     const from=singular?plural:single,to=singular?single:plural;
-    const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from.replace(/[()]/g,'\\const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from+')(?=$|[^A-Za-zÀ-ÿ])','gi');')+')(?=$|[^A-Za-zÀ-ÿ])','gi');
+    const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from.replace(/[()]/g,ch=>'\\'+ch)+')(?=$|[^A-Za-zÀ-ÿ])','gi');
     const full=nodes.map(n=>n.textContent).join('');
     const matches=[...full.matchAll(re)].reverse();
     for(const m of matches){
