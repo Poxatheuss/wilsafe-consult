@@ -840,14 +840,14 @@ function applyItem7(xml,source,assessments,warnings){
   setCell(sect,1,g.setor.toUpperCase());
   // Concordância dos rótulos do quadro pela quantidade de cargos distintos, não de servidores.
   const singular=new Set(g.roles.map(r=>normalize(r.cargo)).filter(Boolean)).size===1;
-  const pairs=[['cargos expostos','cargo exposto'],['funções expostas','função exposta'],['cargos avaliados','cargo avaliado'],['funções avaliadas','função avaliada'],['respectivos cargos','respectivo cargo']];
+  const pairs=[['pelos servidores','pelo servidor (a)'],['cargos expostos','cargo exposto'],['funções expostas','função exposta'],['cargos avaliados','cargo avaliado'],['funções avaliadas','função avaliada'],['respectivos cargos','respectivo cargo']];
   for(const p of t.getElementsByTagNameNS(NS,'p')){
    if(tc.contains(p))continue;
    const nodes=[...p.getElementsByTagNameNS(NS,'t')];if(!nodes.length)continue;
    // Alterar apenas os trechos conhecidos, conservando os runs e seus estilos.
    for(const [plural,single] of pairs){
     const from=singular?plural:single,to=singular?single:plural;
-    const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from+')(?=$|[^A-Za-zÀ-ÿ])','gi');
+    const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from.replace(/[()]/g,'\\const re=new RegExp('(^|[^A-Za-zÀ-ÿ])('+from+')(?=$|[^A-Za-zÀ-ÿ])','gi');')+')(?=$|[^A-Za-zÀ-ÿ])','gi');
     const full=nodes.map(n=>n.textContent).join('');
     const matches=[...full.matchAll(re)].reverse();
     for(const m of matches){
