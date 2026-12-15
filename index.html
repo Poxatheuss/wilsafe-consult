@@ -676,7 +676,9 @@ function updateLegalReferences(xml,pgr,issues){
  const sample=items[0].cloneNode(true);const updated=[];
  for(let i=0;i<laws.length;i++){
   let node=items[i];
-  if(!node){node=sample.cloneNode(true);items[items.length-1].parentNode.insertBefore(node,updated[updated.length-1].nextSibling)}
+  if(!node){node=sample.cloneNode(true);updated[updated.length-1].parentNode.insertBefore(node,updated[updated.length-1].nextSibling)}
+  // Usar a mesma formatação de lista do LTCAT aprovado, nunca a do PGR.
+  const formatted=sample.cloneNode(true);node.parentNode.replaceChild(formatted,node);node=formatted;
   setP(node,laws[i]);updated.push(node);
  }
  for(const n of items.slice(laws.length))n.remove();
