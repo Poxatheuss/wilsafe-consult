@@ -50,7 +50,7 @@ async function parsePGR(file){const zip=await unzip(file),doc=parseXML(await zip
  if(!identification)throw Error('Não localizei a identificação da unidade no PGR. Use o PGR em Word no padrão da Prefeitura.');
  const info={};for(const r of grid(identification)){const cells=uniq(r);if(cells.length>1)info[norm(txt(cells[0]))]=clean(txt(cells[1]))}
  const cover=children(body,'p').slice(0,30).map(p=>clean(ptext(p))).find(s=>s&&/\b(SEDU|SES|SEQUAV|SECID)\b/i.test(s)&&!norm(s).includes('sorocaba,'));
- let unit=cover||info['razao social']?.replace(/^\s*(?:MUNIC[IÍ]PIO|PREFEITURA(?: MUNICIPAL)?) DE SOROCABA\s*[-–—]\s*/i,'')||'';
+ let unit=info['razao social']?.replace(/^\s*(?:MUNIC[IÍ]PIO|PREFEITURA(?: MUNICIPAL)?) DE SOROCABA\s*[-–—]\s*/i,'')||cover||'';
  const ghe=tables.find(t=>{const s=norm(txt(t));return s.includes('ghe')&&s.includes('funcoes')&&s.includes('servidores')});
  if(!ghe)throw Error('Não localizei o quadro GHE com funções e quantidades. Não vou usar o total geral da escola.');
  const gr=grid(ghe),hidx=gr.findIndex(r=>r.some(c=>norm(txt(c)).includes('funcoes'))),headers=gr[hidx].map(c=>norm(txt(c))),si=headers.findIndex(s=>s==='setor'),fi=headers.findIndex(s=>s.includes('funcoes')),qi=headers.findIndex(s=>s.includes('servidores'));
