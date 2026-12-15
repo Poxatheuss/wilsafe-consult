@@ -436,7 +436,7 @@ function applyItem8(xml,pgr,hasInspector,warnings,assessment){const equipment=ge
 }
 function updateSchoolBold(xml,school){const ps=[...xml.getElementsByTagNameNS(NS,'p')];const p=ps.find(x=>normalize(texts(x)).startsWith('A SEGUIR ESTAO DESCRITAS AS CONCLUSOES'));
  if(!p)return false;const original=texts(p);const m=original.match(/\b(?:E\.?M\.?|EM)\s+[^,]+?\s*-\s*SEDU/i);if(!m)return false;
- const name=school.toUpperCase()+' - SEDU',parts=original.split(m[0]);
+ const name=school,parts=original.split(m[0]);
  // Recriar só os runs do parágrafo da conclusão, preservando sua formatação de parágrafo.
  const oldRun=[...p.children].find(n=>n.localName==='r');if(!oldRun)return false;
  const clone=(txt,bold)=>{const r=oldRun.cloneNode(true);for(const child of [...r.children])if(child.localName!=='rPr')child.remove();let rp=ensure(r,'rPr');for(const b of elementChildren(rp,'b'))b.remove();if(bold)rp.appendChild(el(xml,'b'));let t=el(xml,'t');t.setAttribute('xml:space','preserve');t.textContent=txt;r.append(t);return r};
@@ -915,10 +915,11 @@ $('gerar').addEventListener('click',async()=>{try{
  const zip=await JSZip.loadAsync(await modelZip.generateAsync({type:'blob'})),mf=zip.file('word/document.xml');if(!mf)throw Error('Word modelo inválido.');
  const xml=new DOMParser().parseFromString(await mf.async('string'),'application/xml'),pgr=new DOMParser().parseFromString(await pgrZip.file('word/document.xml').async('string'),'application/xml');
  if(xml.getElementsByTagName('parsererror').length||pgr.getElementsByTagName('parsererror').length)throw Error('DOCX inválido.');
- const schoolName=school.replace(/^E\.?M\.?\s*/i,'').replace(/\s*[-–]\s*SEDU$/i,'').trim(),short='EM '+schoolName;
- const metaTable=tables(xml)[0],mr=rows(metaTable);setCell(mr[0],1,'MUNICÍPIO DE SOROCABA – '+short+' - SEDU');
+ const short=school;
+ const metaTable=tables(xml)[0],mr=rows(metaTable);setCell(mr[0],1,'MUNICÍPIO DE SOROCABA – '+short);
  for(let i=1;i<mr.length;i++){const label=normalize(cells(mr[i])[0]);if(label==='ENDERECO')setCell(mr[i],1,address);if(label==='BAIRRO')setCell(mr[i],1,neighborhood);if(label.includes('NUMERO DE SERVIDORES'))setCell(mr[i],1,String(total).padStart(2,'0'))}
- for(const old of ['EM ACHILLES DE ALMEIDA','EM Achilles de Almeida','E.M DR. ACHILLES DE ALMEIDA','E.M DR. Achilles de Almeida'])replaceInElement(xml,old,short.toUpperCase());
+ if(!updateSchoolBold(xml,school))warnings.push('Conferir nome da unidade em negrito na conclusão do item 9.');
+ for(const old of ['EM ACHILLES DE ALMEIDA - SEDU','EM Achilles de Almeida - SEDU','E.M DR. ACHILLES DE ALMEIDA - SEDU','E.M DR. Achilles de Almeida - SEDU','EM ACHILLES DE ALMEIDA','EM Achilles de Almeida','E.M DR. ACHILLES DE ALMEIDA','E.M DR. Achilles de Almeida']){if(old!==school&&!school.includes(old))replaceInElement(xml,old,school);}
  replaceInElement(xml,'Rua Manoel Lopes, 250',address);replaceInElement(xml,'Vila Hortência',neighborhood);updateCoverYear(xml,getPgrYear(pgr));positionCoverElaboration(xml,warnings);
  const selectedNoiseTables=noiseAssessments.filter(a=>a.includeNoiseTable);
  for(const a of noiseAssessments.filter(a=>!a.includeNoiseTable))warnings.push('Quadro detalhado de ruído não selecionado no item 7: '+a.cargo+' / '+a.setor+'. A avaliação continua nos itens 8 e 9; conferir a coerência da conclusão do quadro original antes da assinatura.');
@@ -926,7 +927,7 @@ $('gerar').addEventListener('click',async()=>{try{
  replaceItem8(xml,pgr,noiseAssessments,roles,warnings);
  const dataFinal=dataEncPartes();if(!dataFinal)throw Error('Selecione uma data válida para o encerramento.');
  atualizarEncerramento(xml,dataFinal,warnings);await updateReferences(xml,pgr,warnings,zip,pgrZip);
- if(!updateSchoolBold(xml,short))warnings.push('Conferir nome da unidade em negrito na conclusão do item 9.');
+
  replaceItem9a(xml,noiseAssessments,selected,warnings);
  refreshToc(xml,roles,warnings);await syncPgrArt(zip,pgrZip,warnings);await fixNumberingArial12(zip,xml,warnings);
  corrigirIdsWord(xml,warnings);verificarXmlGerado(xml,zip);
