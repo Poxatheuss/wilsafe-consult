@@ -382,9 +382,10 @@ function replaceOldSchool(xml,newName,oldName='E.M BENEDITO CLETO - SEDU'){
  // A unidade no modelo é variável; não pressupor que a escola do modelo seja Benedito.
  const fullRE=new RegExp(escaped(source),'gi'),shortRE=new RegExp(escaped(short),'gi');
  for(const para of getEls(xml,'p')){
-  const original=pTxt(para);if(!original||!shortRE.test(original))continue;
+  const original=pTxt(para);shortRE.lastIndex=0;if(!original||!shortRE.test(original))continue;
   shortRE.lastIndex=0;fullRE.lastIndex=0;
-  const next=original.replace(fullRE,newName).replace(shortRE,newName.replace(/\s*[-–]\s*SEDU$/i,''));
+  const combinedRE=new RegExp(escaped(source)+'|'+escaped(short),'gi');
+  const next=original.replace(combinedRE,()=>newName);
   if(original!==next)setP(para,next);
  }
 }
