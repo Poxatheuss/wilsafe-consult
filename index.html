@@ -952,9 +952,9 @@ async function generateFull(state){const pendencias=pendenciasPlanilha(state.row
  dest.file('word/document.xml',ser(xml));await replaceHeaderFooter(dest,school,$('art').value.trim(),oldSchool);await updateHeaderFields(dest);
  // Check all rendered Word parts are well-formed before allowing a download.
  const contents=await dest.file('word/document.xml').async('string');parse(contents);
- const wordBlob=await dest.generateAsync({type:'blob',compression:'DEFLATE'}),docName='LTCAT - '+school.replace(/[\/:*?"<>|]/g,'')+'.docx';
+ const wordBlob=await dest.generateAsync({type:'blob',compression:'DEFLATE'}),docName='LTCAT - '+school.replace(/^EM\s+/i,'').replace(/\s*[-–—]\s*SEDU\s*$/i,'').trim().replace(/[\/:*?"<>|]/g,'')+'.docx';
   let blob=wordBlob,filename=docName;
-  if(anexosResult.pdfs.length){const packageZip=new JSZip();packageZip.file(docName,wordBlob);for(const pdf of anexosResult.pdfs)packageZip.file('ANEXOS_PDF/'+pdf.name,await readFileBytes(pdf,'PDF anexo '+pdf.name));packageZip.file('LEIA-ME.txt','Este pacote contém o LTCAT Word e os PDFs originais. Os PDFs NÃO estão incluídos visualmente no Word. Para inserir suas páginas, converta-as para PNG ou JPG e anexe no gerador.');blob=await packageZip.generateAsync({type:'blob',compression:'DEFLATE'});filename='LTCAT - '+school.replace(/[\/:*?"<>|]/g,'')+' - ANEXOS.zip';}
+  if(anexosResult.pdfs.length){const packageZip=new JSZip();packageZip.file(docName,wordBlob);for(const pdf of anexosResult.pdfs)packageZip.file('ANEXOS_PDF/'+pdf.name,await readFileBytes(pdf,'PDF anexo '+pdf.name));packageZip.file('LEIA-ME.txt','Este pacote contém o LTCAT Word e os PDFs originais. Os PDFs NÃO estão incluídos visualmente no Word. Para inserir suas páginas, converta-as para PNG ou JPG e anexe no gerador.');blob=await packageZip.generateAsync({type:'blob',compression:'DEFLATE'});filename='LTCAT - '+school.replace(/^EM\s+/i,'').replace(/\s*[-–—]\s*SEDU\s*$/i,'').trim().replace(/[\/:*?"<>|]/g,'')+' - ANEXOS.zip';}
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),25000);
  return {processed,missing:notEval.length,skipped:missing.length,issues,size:blob.size};
 }
