@@ -967,19 +967,23 @@ $('gerar').addEventListener('click',async()=>{try{
  for(let i=1;i<mr.length;i++){const label=normalize(cells(mr[i])[0]);if(label==='ENDERECO')setCell(mr[i],1,address);if(label==='BAIRRO')setCell(mr[i],1,neighborhood);if(label.includes('NUMERO DE SERVIDORES'))setCell(mr[i],1,String(total).padStart(2,'0'))}
  if(!updateSchoolBold(xml,school))warnings.push('Conferir nome da unidade em negrito na conclusão do item 9.');
  for(const old of ['EM ACHILLES DE ALMEIDA - SEDU','EM Achilles de Almeida - SEDU','E.M DR. ACHILLES DE ALMEIDA - SEDU','E.M DR. Achilles de Almeida - SEDU','EM ACHILLES DE ALMEIDA','EM Achilles de Almeida','E.M DR. ACHILLES DE ALMEIDA','E.M DR. Achilles de Almeida']){if(old!==school&&!school.includes(old))replaceInElement(xml,old,school);}
- // Capa: nome da unidade exatamente como informado pelo PGR, sem sufixo SEDU herdado do modelo.
+ // Capa: retirar SEDU mesmo quando estiver em parágrafo separado no modelo Word.
  const coverBody=xml.getElementsByTagNameNS(NS,'body')[0],coverChildren=[...coverBody.children];
  const coverEnd=coverChildren.findIndex(n=>n.localName==='p'&&n.getElementsByTagNameNS(NS,'sectPr').length);
- if(coverEnd>=0){for(const n of coverChildren.slice(0,coverEnd+1)){
-  const ps=n.localName==='p'?[n]:[...n.getElementsByTagNameNS(NS,'p')];
-  for(const p of ps){const value=texts(p).trim();if(!value.includes(school))continue;
-   const tail=value.slice(value.indexOf(school)+school.length);
-   if(/^\s*(?:[-–—]\s*)?SEDU\s*$/i.test(tail)){
-    const nodes=[...p.getElementsByTagNameNS(NS,'t')];let keep=nodes.map(x=>x.textContent).join('').indexOf(school)+school.length;
-    for(const x of nodes){const v=x.textContent;x.textContent=v.slice(0,Math.max(0,keep));keep-=v.length;}
+ if(coverEnd>=0){
+  for(const n of coverChildren.slice(0,coverEnd+1)){
+   const ps=n.localName==='p'?[n]:[...n.getElementsByTagNameNS(NS,'p')];
+   for(const p of ps){
+    const value=texts(p).trim();
+    if(/^SEDU$/i.test(value)){p.parentNode?.removeChild(p);continue}
+    if(/\s*[-–—]\s*SEDU\s*$/i.test(value)){
+     const clean=value.replace(/\s*[-–—]\s*SEDU\s*$/i,'').trim();
+     const nodes=[...p.getElementsByTagNameNS(NS,'t')];
+     if(nodes.length){nodes[0].textContent=clean;nodes[0].setAttribute('xml:space','preserve');nodes.slice(1).forEach(x=>x.textContent='')}
+    }
    }
   }
- }}else warnings.push('Capa: conferir eventual sufixo SEDU herdado do modelo.');
+ }else warnings.push('Capa: quebra de seção não localizada; conferir sufixo SEDU.');
  replaceInElement(xml,'Rua Manoel Lopes, 250',address);replaceInElement(xml,'Vila Hortência',neighborhood);updateCoverYear(xml,getPgrYear(pgr));positionCoverElaboration(xml,warnings);
  const selectedNoiseTables=noiseAssessments.filter(a=>a.includeNoiseTable);
  for(const a of noiseAssessments.filter(a=>!a.includeNoiseTable))warnings.push('Quadro detalhado de ruído não selecionado no item 7: '+a.cargo+' / '+a.setor+'. A avaliação continua nos itens 8 e 9; conferir a coerência da conclusão do quadro original antes da assinatura.');
