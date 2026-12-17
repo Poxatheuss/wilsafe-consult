@@ -50,8 +50,14 @@ function normalizeLegalReference(raw){
  number=number.replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.');
  let tail=value.slice(match.index+match[0].length).trim().replace(/^[,;:\\s]+/,'');
  let dateMatch=tail.match(/\\bde\\s+\\d{1,2}\\s+de\\s+[\\p{L}]+\\s+de\\s+\\d{4}\\b/iu);
- if(dateMatch)return `${kind} nº ${number}, ${dateMatch[0]}`;
- return `${kind} nº ${number}`;
+ let normalized=dateMatch?`${kind} nº ${number}, ${dateMatch[0]}`:`${kind} nº ${number}`;
+ // A Lei nº 9.132/2010 deve ser indicada somente para referências legais de 2010 ou anteriores.
+ // O acréscimo fica imediatamente após a identificação da lei e não altera a súmula original.
+ let yearMatch=value.match(/\\b(?:19|20)\\d{2}\\b/);
+ let year=yearMatch?Number(yearMatch[0]):null;
+ const addition='(Acrescido da Lei nº 9.132, de 26/05/2010, art. 5º.)';
+ if(year!==null&&year<=2010&&!/Acrescido da Lei nº 9\\.132/i.test(value))normalized+=' '+addition;
+ return normalized;
 }
 function getLaws(){
  let map=new Map();
