@@ -110,7 +110,10 @@ function legalBullet(z,d,p,law){
   let old=kids(pp,'numPr')[0],np=el(d,'numPr');
   for(let [tag,val] of [['ilvl','0'],['numId',String(id)]]){let n=el(d,tag);attr(n,'val',val);np.append(n)}
   if(old)old.replaceWith(np);else{let after=kids(pp,'pStyle')[0];if(after)after.after(np);else pp.prepend(np)}
-  for(let k of ['ind','tabs'])for(let n of kids(pp,k))n.remove();
+  for(let k of ['ind','tabs','spacing'])for(let n of kids(pp,k))n.remove();
+  // Espaçamento padronizado entre as referências: cada lei permanece em seu próprio parágrafo.
+  let spacing=el(d,'spacing');attr(spacing,'before','0');attr(spacing,'after','160');attr(spacing,'line','360');attr(spacing,'lineRule','auto');
+  let indAnchor=kids(pp,'ind')[0];if(indAnchor)pp.insertBefore(spacing,indAnchor);else pp.append(spacing);
   for(let r of kids(p,'r')){let rp=kids(r,'rPr')[0];if(!rp){rp=el(d,'rPr');r.prepend(rp)}for(let b of kids(rp,'b'))b.remove();let b=el(d,'b');attr(b,'val','1');let fonts=kids(rp,'rFonts')[0];if(fonts)fonts.after(b);else rp.prepend(b)}
 }
 // Dynamic legal references from the selected functions, shared by every PGR model.
