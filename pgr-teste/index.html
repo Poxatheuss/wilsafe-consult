@@ -3,7 +3,7 @@
 #inventory h3.sector-title{padding:12px;border-left:6px solid var(--sector);background:var(--sector-bg);border-radius:6px;margin-top:24px}#inventory details[data-id]{border-left:5px solid var(--sector);background:var(--sector-bg)}#inventory details[data-id][open]{background:white}</style>
 <style>
 @media(min-width:900px){main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}#pgrnav{grid-column:1;grid-row:1/span 30;position:sticky;top:15px}main>section,main>.note{grid-column:2;margin:0}}#pgrnav button{display:block;width:100%;text-align:left;margin:5px 0}#pgrnav button.active{background:#17684e;color:white}#pgrnav{background:white;padding:14px;border-radius:12px}main>section[hidden]{display:none} .charrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin:8px 0} .charrow button{align-self:end}
-</style></head><body><header><div><small>WILSAFE CONSULTORIA · PREFEITURA DE SOROCABA</small><h1>Gerador de PGR</h1><!-- Controle permanente: atualizar a revisão e a data efetiva do cabeçalho a cada alteração aprovada do PGR, mantendo a base V02. --><small id="pgrRevision" style="display:block">REVISÃO 0.2.2 · DATA 21/12/2026</small></div><span class="pill" style="color:#194d3c">CARACTERIZAÇÃO POR MODELO</span></header><main><div class="note"><b>Versão de homologação.</b> O Word gerado é um rascunho para testar GHE e inventário. Os capítulos complementares ainda podem conter dados do modelo de origem; não utilize para entrega oficial. Arquivos processados localmente no navegador, sem envio ao GitHub.</div>
+</style></head><body><header><div><small>WILSAFE CONSULTORIA · PREFEITURA DE SOROCABA</small><h1>Gerador de PGR</h1><!-- Controle permanente: atualizar a revisão e a data efetiva do cabeçalho a cada alteração aprovada do PGR, mantendo a base V02. --><small id="pgrRevision" style="display:block">REVISÃO 0.2.3 · DATA 21/12/2026</small></div><span class="pill" style="color:#194d3c">CARACTERIZAÇÃO POR MODELO</span></header><main><div class="note"><b>Versão de homologação.</b> O Word gerado é um rascunho para testar GHE e inventário. Os capítulos complementares ainda podem conter dados do modelo de origem; não utilize para entrega oficial. Arquivos processados localmente no navegador, sem envio ao GitHub.</div>
 <section><h2>1. Modelo e dados da unidade</h2><div class="grid"><div><label>Modelo aprovado</label><select id="model"><option value="0">Educação – E.M.</option><option value="1">Saúde sem dados epidemiológicos</option><option value="2" selected>Saúde com dados epidemiológicos</option><option value="3">CRAS – Geral</option></select></div><div><label>Nome da unidade</label><input id="unit" placeholder="Ex.: UBS PAINEIRAS - SES" value="UBS PAINEIRAS - SES"></div><div><label>ART</label><input id="art" value="2620262226903"></div><div><label>Endereço</label><input id="address" placeholder="Endereço da unidade"></div><div><label>Bairro</label><input id="district" placeholder="Bairro"></div><div><label>Data de levantamento</label><input type="date" id="date"></div></div></section>
 <section><h2>2. Arquivos de entrada</h2><div class="grid"><div><label>Planilha de servidores (.xlsx)</label><input type="file" id="sheet" accept=".xlsx"></div><div><label>WORD dos quadros de súmulas atualizados (.docx) — Biblioteca atualizável</label><input type="file" id="lib" accept=".docx"></div></div><div class="bar"><button id="load">Importar e organizar GHEs</button><span class="muted">Cabeçalhos por nome; não exige posição fixa. Chefias CS/CD pelo código.</span></div><div id="status" class="status"></div></section>
 <section><h2>3. Biblioteca de riscos por linha</h2><p class="muted">Riscos extraídos dos três modelos originais. Cada variante mantém seu texto. Valores de avaliações anteriores não comprovam a exposição desta unidade: revisar cada linha antes de exportar.</p><div><label for="search">Pesquisar risco</label><input id="search" type="search" placeholder="Digite qualquer parte do risco ou função (ex.: PEB I, inspetor, ruído)"></div><div class="bar"><button id="newrisk">+ Cadastrar risco</button><button class="secondary" id="backup">Exportar biblioteca</button><label class="secondary" style="margin:0">Importar backup <input type="file" id="restore" accept=".json" style="width:200px"></label></div><div id="riskForm" class="hidden"></div><div id="libstatus" class="muted"></div><div id="riskcount" class="muted" role="status"></div><div id="risklist" style="max-height:560px;overflow:auto;margin-top:12px"></div></section>
@@ -220,8 +220,46 @@ String(lines??'').split('\n').forEach((line,i)=>{if(i){let r=el(d,'r');r.append(
 function replaceCell(cell,label,v){charText(cell,label+': '+value(v),!v,true)}
 
 let found=new Set();
-for(let r of rows(table)){let cs=cells(r),first=key(txt(cs[0]));if(first.startsWith('ESTABELECIMENTO')){charText(cs.at(-1),value($('unit').value));found.add('unit');continue}
-if(first.startsWith('EMPRESAS TERCEIRIZADAS')){let cols=cs.slice(1);if($('model').value==='3'){let next=r.nextElementSibling;if(next?.localName==='tr'&&!key(txt(cells(next)[0]))&&cells(next).length===2){cols.push(cells(next)[1]);}}if(!cols.length)throw Error('Células de terceirizadas não localizadas');let blocks=c.companies.map(x=>value(x.service)+': '+value(x.name)+(x.cpl?'\nCPL: '+x.cpl:'')+'\n'+(/ESTAG/.test(key(x.service||''))?'Nº de Estagiários: ':'Nº Funcionários: ')+value(x.count));cols.forEach((cell,i)=>charText(cell,blocks.filter((_,j)=>j%cols.length===i).join('\n')||(blocks.length?'':'CONFERIR'),!blocks.length,true,true));found.add('companies');continue}
+for(let r of rows(table)){if(r.parentNode!==table)continue;let cs=cells(r),first=key(txt(cs[0]));if(first.startsWith('ESTABELECIMENTO')){charText(cs.at(-1),value($('unit').value));found.add('unit');continue}
+if(first.startsWith('EMPRESAS TERCEIRIZADAS')){
+ let cols=cs.slice(1);
+ if($('model').value==='3'){let next=r.nextElementSibling;if(next?.localName==='tr'&&!key(txt(cells(next)[0]))&&cells(next).length===2){cols.push(cells(next)[1]);}}
+ if(!cols.length)throw Error('Células de terceirizadas não localizadas');
+ let blocks=c.companies.map(x=>value(x.service)+': '+value(x.name)+(x.cpl?'\nCPL: '+x.cpl:'')+'\n'+(/ESTAG/.test(key(x.service||''))?'Nº de Estagiários: ':'Nº Funcionários: ')+value(x.count));
+ if($('model').value==='3'){
+   // CRAS: preservar integralmente a regra do modelo já validado.
+   cols.forEach((cell,i)=>charText(cell,blocks.filter((_,j)=>j%cols.length===i).join('\n')||(blocks.length?'':'CONFERIR'),!blocks.length,true,true));
+ }else{
+   // Educação e Saúde: cada empresa em uma linha de largura total, na ordem cadastrada.
+   // Substituir também as linhas de continuação originais, sem manter empresas de exemplo.
+   let original=[r],grid=kids(kids(table,'tblGrid')[0],'gridCol');
+   let labelSpan=Number(kids(kids(cs[0],'tcPr')[0],'gridSpan')[0]?.getAttributeNS(W,'val')||1);
+   let dataSpan=grid.length-labelSpan,dataWidth=grid.slice(labelSpan).reduce((sum,col)=>sum+Number(col.getAttributeNS(W,'w')),0);
+   if(dataSpan<1||!Number.isFinite(dataWidth)||dataWidth<=0)throw Error('Largura do quadro de terceirizadas não localizada.');
+   for(let next=r.nextElementSibling;next?.localName==='tr';next=next.nextElementSibling){
+     let label=cells(next)[0],pr=label&&kids(label,'tcPr')[0],merge=pr&&kids(pr,'vMerge')[0];
+     if(!merge||merge.getAttributeNS(W,'val')==='restart'||key(txt(label)))break;
+     original.push(next);
+   }
+   let entries=blocks.length?blocks:['CONFERIR'];
+   entries.forEach((block,i)=>{
+     let row=r.cloneNode(true),[label,cell,...extra]=cells(row);
+     for(let old of extra)old.remove();
+     let lp=kids(label,'tcPr')[0],cp=kids(cell,'tcPr')[0],cw=kids(cp,'tcW')[0],span=kids(cp,'gridSpan')[0];
+     if(!lp||!cp||!cw||!span)throw Error('Estrutura do quadro de terceirizadas incompatível.');
+     attr(cw,'type','dxa');attr(cw,'w',String(dataWidth));attr(span,'val',String(dataSpan));
+     for(let merge of kids(lp,'vMerge'))merge.remove();
+     if(entries.length>1){let merge=el(d,'vMerge');attr(merge,'val',i===0?'restart':'continue');let after=kids(lp,'gridSpan')[0]||kids(lp,'tcW')[0];if(after)after.after(merge);else lp.prepend(merge)}
+     if(i>0)setText(label,'');
+     // As novas linhas reutilizam a formatação, não os identificadores de parágrafos do Word.
+     if(i>0)for(let n of [row,...list(row,'p')])for(let name of ['paraId','textId'])n.removeAttributeNS('http://schemas.microsoft.com/office/word/2010/wordml',name);
+     charText(cell,block,!blocks.length,true,true);
+     table.insertBefore(row,r);
+   });
+   original.forEach(row=>row.remove());
+ }
+ found.add('companies');continue
+}
 if(first.startsWith('EXTINTORES')){let cols=cs.slice(1),data=cols.filter(cell=>!['VOLUME','LOCAL'].includes(key(txt(cell))));if(data.length<3)throw Error('Colunas de extintores incompatíveis com o modelo');let rows=c.extinguishers,qty=x=>String(x.count||'').padStart(2,'0');let vals=[rows.map(x=>qty(x)+' - '+value(x.type)+' - Venc. '+value(x.expiry)),rows.map(x=>value(x.type)+' - '+value(x.capacity)),rows.map(x=>value(x.type)+' - '+qty(x)+' - '+value(x.location))];data.slice(0,3).forEach((cell,i)=>charText(cell,vals[i].join('\n')||'CONFERIR',!rows.length));found.add('extinguishers');continue}
 for(let cell of cs){let old=key(txt(cell));let map=[['AREA APROXIMADA','Área aproximada','area',c.area?c.area+' m²':''],['PE DIREITO','Pé direito','height',c.height?c.height+' m':''],['COBERTURA','Cobertura','roof',c.roof],['ESTRUTURA','Estrutura','structure',c.structure],['PISO','Piso','floor',c.floor],['VENTILACAO','Ventilação','vent',c.vent],['ILUMINACAO','Iluminação','light',c.light],['JANELA','Janela','window',c.window]];if($('model').value==='0'){let school=[['TOTAL DE ALUNOS','Total de Alunos','students'],['ALUNOS FAIXA ETARIA','Alunos (faixa etária)','ages'],['PAVIMENTOS','Pavimentos','floors'],['QUADRA','Quadra','court'],['ESTRUTURA FISICA','Estrutura Física','physical']];let sf=school.find(x=>old.startsWith(x[0]));if(sf){charText(cell,sf[1]+': '+value(c[sf[2]]),!c[sf[2]],true);found.add(sf[2]);continue}if(old.startsWith('HORARIOS DE INTERVALOS')){charText(cell,'Horários de intervalos:\nManhã: '+value(c.breakMorning)+'\nTarde: '+value(c.breakAfternoon),!c.breakMorning||!c.breakAfternoon,true);found.add('breakMorning');found.add('breakAfternoon');continue}}
 let a=map.find(x=>old.startsWith(x[0]));if(a){replaceCell(cell,a[1],a[3]);found.add(a[2])}else if($('model').value==='2'&&(old.startsWith('OS PROFISSIONAIS')||old.startsWith('CARACTERISTICAS COMPLEMENTARES'))){charText(cell,c.notes||'CONFERIR CARACTERÍSTICAS COMPLEMENTARES',!c.notes);found.add('notes')}}}
