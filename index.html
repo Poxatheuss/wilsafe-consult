@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.12</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.13</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#163147;background:#f0f4f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe9ed;padding:22px max(25px,calc((100vw - 1100px)/2))}.sub{color:#627782;font-size:14px;line-height:1.55}h1{margin:0;font-size:25px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 12px}strong{font-weight:700}main{max-width:1110px;margin:25px auto 55px;padding:0 14px}.card{background:white;border:1px solid #dce5e8;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 9px #17394a07}label{display:block;font-weight:700;font-size:13px;margin:12px 0 7px}input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid #bbcbd2;border-radius:9px;padding:10px 12px;font:14px Arial;color:#17394a;background:#fff;min-width:0}input[type=file]{padding:12px;background:#f9fbfc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pill{color:#178372;font-size:12px;border:1px solid #c4e6db;border-radius:99px;padding:5px 9px;display:inline-block;font-weight:700;background:#f1faf7}button{background:#146d70;color:white;border:0;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;cursor:pointer}button:hover{background:#115a5c}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e8f2f2;color:#14595a}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}td,th{padding:9px 7px;border-bottom:1px solid #e0e7eb;text-align:left;vertical-align:middle}th{background:#eff5f5}td input,td select{padding:7px!important;font-size:12px!important}.scroll{overflow:auto;max-height:520px;border:1px solid #e0e8eb;border-radius:9px}.status{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:12px;background:#eff4f5;white-space:pre-wrap;line-height:1.55}.status.good{background:#e7f7f0;color:#136645}.status.bad{background:#fff1ed;color:#a23821}.good{color:#22805f}.bad{color:#bc562f}#warn{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#855a18;margin-top:10px}footer{text-align:center;margin:30px;font-size:12px;color:#677d85}@media(max-width:650px){.grid,.grid.three{grid-template-columns:1fr}main{margin-top:14px}h1{font-size:20px}}
 
 /* Cadastro de abreviações de funções (sem alterar os quadros V18). */
@@ -21,7 +21,7 @@
 #bmf-hub-nav a.is-active,#bmf-hub-nav a[aria-current="page"]{background:#e1f5ea;color:#12523e}
 #bmf-hub-nav a:hover:not(.is-active){background:#ffffff20}
 @media(max-width:600px){#bmf-hub-nav{gap:7px;padding:9px 12px}#bmf-hub-nav .bmf-hub-brand{width:100%;font-size:13px}#bmf-hub-nav a{padding:7px 9px;font-size:12px}}
-</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.12 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.13 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT modelo incorporado é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div></div><p class="sub">O LTCAT modelo aprovado da EM Benedito Cleto já está incorporado e será utilizado automaticamente. O Word dos quadros atualizados é obrigatório e independente do LTCAT modelo. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -531,20 +531,51 @@ function buildMethods(xml,pgr,issues){
  }
  return result;
 }
-function buildConclusion(xml,pgr,issues){const c=noiseCase(pgr),out=[],cargos=cargosInspetoresParaTexto(pgr,c.kind);let epi=String(c.profile?.epi||'');let ca=(epi.match(/\bCA\s*[:.]?\s*([0-9.]+)/i)||[])[1]||String(c.profile?.ca||'').match(/[0-9][0-9.]{1,}/)?.[0]||'[CONFERIR]';
+// V19.13 — item 13: mesmas faixas e redações aprovadas, para todos os cargos do inventário.
+function caRuidoConclusao(p){const epi=String(p?.epi||'');return (epi.match(/\bCA\s*[:.]?\s*([0-9.]+)/i)||[])[1]||String(p?.ca||'').match(/[0-9][0-9.]{1,}/)?.[0]||'[CONFERIR]';}
+function gruposConclusaoRuido(pgr){
+ const grupos=new Map(),classesPorCargo=new Map();
+ const profiles=[...(pgr.profiles||[])].sort((a,b)=>(a.ordemInventario||0)-(b.ordemInventario||0));
+ for(const p of profiles){
+  const classe=classeRuidoInspetor(p),kind=classe==='dos_low'||classe==='instant_low'?'low':classe;
+  const ca=kind==='dos_high'?caRuidoConclusao(p):'',key=kind+'|'+ca;
+  if(!grupos.has(key))grupos.set(key,{kind,ca,perfis:[]});
+  grupos.get(key).perfis.push(p);
+  const cargo=token(p.funcao||'');if(!classesPorCargo.has(cargo))classesPorCargo.set(cargo,new Set());classesPorCargo.get(cargo).add(key);
+ }
+ if(!grupos.size)grupos.set('unknown|',{kind:'unknown',ca:'',perfis:[]});
+ for(const g of grupos.values()){
+  const nomes=[],vistos=new Set();
+  for(const p of g.perfis){
+   const cargo=token(p.funcao||''),distinguir=(classesPorCargo.get(cargo)?.size||0)>1;
+   const nome=ehInspetorDeAlunos(p.funcao)?formatarCargoInspetorTexto(p.funcao):String(p.funcao||'[CONFERIR CARGO]').trim();
+   const setor=String(p.setor||'').trim(),rotulo=nome+(distinguir&&setor?' ('+setor+')':'');
+   const chave=token(rotulo);if(vistos.has(chave))continue;vistos.add(chave);nomes.push(rotulo);
+  }
+  g.cargos={nomes,plural:nomes.length>1,texto:nomes.length<3?nomes.join(' e '):nomes.slice(0,-1).join(', ')+' e '+nomes.at(-1)};
+ }
+ return [...grupos.values()];
+}
+function buildConclusion(xml,pgr,issues){const grupos=gruposConclusaoRuido(pgr),out=[],mixed=grupos.length>1;
  const para=(chunks,opts={})=>out.push(richParagraph(xml,chunks,opts));const simple=t=>para([{text:t}]);
- if(['instant_low','dos_low'].includes(c.kind)){simple(RISK_BASE);simple(RISK_NAO)}
- else if(c.kind==='instant_mid'){simple(RISK_BASE_MOD);para([{text:'Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado Decreto para os cargos individualmente avaliados neste Laudo Técnico, ressalvada a necessidade de avaliação complementar do agente físico ruído para '+(cargos.plural?'os cargos de ':'o cargo de ')},{text:cargos.texto,bold:true},{text:cargos.plural?', cujas leituras instantâneas identificaram níveis de pressão sonora acima do nível de ação. Embora tenha sido identificada a utilização de ':', cuja leitura instantânea identificou nível de pressão sonora acima do nível de ação. Embora tenha sido identificada a utilização de '},{text:'protetor auricular tipo plug',bold:true},{text:', recomenda-se a realização de dosimetria de ruído durante jornada representativa de trabalho, visando determinar a exposição ocupacional e subsidiar a conclusão quanto à caracterização da atividade especial.'}])}
- else if(c.kind==='instant_high'){para([{text:'NECESSÁRIO REALIZAÇÃO DE DOSIMETRIA PARA AVALIAÇÃO DE APOSENTADORIA ESPECIAL',yellow:true}],{yellow:true});issues.push('Item 13: leitura instantânea superior a 85 dB(A): dosimetria necessária antes do parecer previdenciário.')}
- else if(c.kind==='dos_mid'){simple(RISK_BASE_MOD);para([{text:cargos.plural?'Para os cargos de ':'Para o cargo de '},{text:cargos.texto,bold:true},{text:', foi realizada dosimetria de ruído, sendo identificada exposição acima do nível de ação de 80 dB(A), bem como a utilização de protetor auricular tipo plug, considerando-se os resultados obtidos na avaliação para fins de caracterização da exposição ocupacional.'}]);simple('Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado Decreto para nenhum dos cargos individualmente avaliados neste Laudo Técnico.')}
+ for(const c of grupos){
+ const cargos=c.cargos,ca=c.ca||'[CONFERIR]',doGrupo=cargos.plural?'os cargos deste grupo':'o cargo deste grupo';
+ // Uma conclusão de um grupo não pode declarar ausência de exposição para os demais grupos.
+ const riscoNao=mixed?RISK_NAO.replace('a nenhum dos cargos individualmente avaliados neste Laudo Técnico.','para '+doGrupo+'.'):RISK_NAO;
+ if(mixed&&cargos.texto)para([{text:(cargos.plural?'Cargos: ':'Cargo: ')+cargos.texto,bold:true}]);
+ if(c.kind==='low'){simple(RISK_BASE);simple(riscoNao)}
+ else if(c.kind==='instant_mid'){simple(RISK_BASE_MOD);para([{text:'Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado Decreto para '+(mixed?doGrupo:'os cargos individualmente avaliados neste Laudo Técnico')+', ressalvada a necessidade de avaliação complementar do agente físico ruído para '+(cargos.plural?'os cargos de ':'o cargo de ')},{text:cargos.texto,bold:true},{text:cargos.plural?', cujas leituras instantâneas identificaram níveis de pressão sonora acima do nível de ação. Embora tenha sido identificada a utilização de ':', cuja leitura instantânea identificou nível de pressão sonora acima do nível de ação. Embora tenha sido identificada a utilização de '},{text:'protetor auricular tipo plug',bold:true},{text:', recomenda-se a realização de dosimetria de ruído durante jornada representativa de trabalho, visando determinar a exposição ocupacional e subsidiar a conclusão quanto à caracterização da atividade especial.'}])}
+ else if(c.kind==='instant_high'){para([{text:'NECESSÁRIO REALIZAÇÃO DE DOSIMETRIA PARA AVALIAÇÃO DE APOSENTADORIA ESPECIAL',yellow:true}],{yellow:true});issues.push('Item 13: leitura instantânea superior a 85 dB(A): dosimetria necessária antes do parecer previdenciário.'+(cargos.texto?' Cargo(s): '+cargos.texto+'.':''))}
+ else if(c.kind==='dos_mid'){simple(RISK_BASE_MOD);para([{text:cargos.plural?'Para os cargos de ':'Para o cargo de '},{text:cargos.texto,bold:true},{text:', foi realizada dosimetria de ruído, sendo identificada exposição acima do nível de ação de 80 dB(A), bem como a utilização de protetor auricular tipo plug, considerando-se os resultados obtidos na avaliação para fins de caracterização da exposição ocupacional.'}]);simple('Desta forma, não foi caracterizada exposição aos agentes nocivos do Anexo IV do citado Decreto para '+(mixed?doGrupo:'nenhum dos cargos individualmente avaliados neste Laudo Técnico')+'.')}
  else if(c.kind==='dos_high'){
   para([{text:'De acordo com as inspeções realizadas nos locais de trabalho e o Programa de Gerenciamento de Riscos – PGR, identificou-se o risco físico '},{text:'Ruído',bold:true},{text:' nas atividades exercidas '+(cargos.plural?'pelos cargos de ':'pelo cargo de ')+cargos.texto+'. As avaliações quantitativas de ruído demonstraram que os níveis de pressão sonora se encontram acima do Nível de Ação (NA), que corresponde a 50% do limite de tolerância. Para o controle da exposição dos (as) servidores (as), adotou-se as seguintes medidas de caráter administrativo e individual:'}]);
   para([{text:'• Foram fornecidos protetores auditivos do tipo Plug de Inserção de Silicone com Certificado de Aprovação ('},{text:ca,yellow:true},{text:') válido e adequado para atenuar a exposição ao ruído a níveis inferiores ao limite de tolerância.'}],{yellow:true});
   para([{text:'• Os trabalhadores foram devidamente treinados sobre os riscos associados à exposição ao ruído, a importância do uso do EPI, sua correta utilização, higienização e conservação.'}],{yellow:true});
   para([{text:'• Foi implementada uma rotina de fiscalização ativa por parte da liderança e SST para assegurar o uso contínuo e obrigatório dos protetores auditivos durante toda a jornada de trabalho nas áreas de risco.'}],{yellow:true});
   simple('Conclui-se que, embora o agente de risco "Ruído" esteja presente no ambiente de trabalho em níveis que exigem controle, as medidas de prevenção implementadas são eficazes para mitigar a exposição dos (as) servidores (as).');
-  simple('Além do risco físico Ruído, as inspeções realizadas nos locais de trabalho e o Programa de Gerenciamento de Riscos – PGR, também, avaliou demais riscos físicos, químicos e biológicos, os resultados das avaliações deste laudo, estão fundamentados no Decreto n°. 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria Especial.');simple(RISK_NAO);issues.push('ATENÇÃO: conclusão acima de 85 dB(A) e alegações de treinamento, fiscalização e eficácia do EPI são hipóteses do texto-modelo e exigem comprovação técnica antes da assinatura.');
- }else{para([{text:'PENDENTE DE CONFERÊNCIA TÉCNICA — a avaliação de ruído e demais agentes não permite conclusão automática.',yellow:true}])}
+  simple('Além do risco físico Ruído, as inspeções realizadas nos locais de trabalho e o Programa de Gerenciamento de Riscos – PGR, também, avaliou demais riscos físicos, químicos e biológicos, os resultados das avaliações deste laudo, estão fundamentados no Decreto n°. 3.048/99 para fins de reconhecimento dos agentes nocivos e caracterização da Aposentadoria Especial.');simple(riscoNao);issues.push('ATENÇÃO: conclusão acima de 85 dB(A) e alegações de treinamento, fiscalização e eficácia do EPI são hipóteses do texto-modelo e exigem comprovação técnica antes da assinatura.'+(cargos.texto?' Cargo(s): '+cargos.texto+'.':''));
+ }else{para([{text:'PENDENTE DE CONFERÊNCIA TÉCNICA — a avaliação de ruído e demais agentes não permite conclusão automática.',yellow:true}]);if(cargos.texto)issues.push('Item 13: conferir dados de avaliação de ruído e demais agentes para '+cargos.texto+'.');}
+ }
  return out;
 }
 function aplicarFormatoTextoModelo(p,origem,xml){
@@ -717,7 +748,7 @@ function updateDate(xml,dateText){
    const next=t.replace(/no mês de\s+[a-záçãéêíóú]+\s+de\s+\d{4}/i,`no mês de ${dateText.month} de ${dateText.year}`);
    const m=/(encerrando-se\s+em\s*)(\d+\s*\([^)]*\)|Atualizar\s*\([^)]*\))\s*(folhas?)/i.exec(next);
    if(!m)throw Error('Não foi possível identificar a quantidade de folhas no encerramento do Word aprovado. Confira o parágrafo original; nenhuma quantidade será inventada.');
-   const prefix=next.slice(0,m.index+m[1].length),suffix=' '+m[3]+next.slice(m.index+m[0].length);
+   const prefix=`Este Laudo Técnico, de caráter individual, foi elaborado pelo Eng. Walter Dias de Mattos, CREA/SP 5069638393, no mês de ${dateText.month} de ${dateText.year}, encerrando-se em `,suffix=' folhas, sendo acompanhado por Valquíria do Carmo Monteiro Afonso, fiscalizadora do contrato.';
    // Nunca apenas esvaziar o texto dos runs antigos: isso deixava números e campos residuais
    // duplicados após Sorocaba. Preserva o pPr (recuo, justificação e espaçamento 1,5).
    for(const ch of [...p.children])if(ch.localName!=='pPr')ch.remove();
@@ -807,6 +838,37 @@ async function criarListaAutomaticaQuadros(dest,prefixo="10"){
  const firstNum=nums[0];if(firstNum)root.insertBefore(a,firstNum);else root.appendChild(a);
  const num=make(xml,'num');wAttr(num,'numId',listId);const aid=make(xml,'abstractNumId');wAttr(aid,'val',abstrId);num.appendChild(aid);root.appendChild(num);
  dest.file('word/numbering.xml',ser(xml));
+ return listId;
+}
+
+// V19.13 — fixar a sequência automática dos seis títulos finais sem interferir nas listas 10.x e 14.x.
+async function corrigirNumeracaoTitulosFinais(dest,body){
+ const labels=['MÉTODOS, TÉCNICAS E EQUIPAMENTOS UTILIZADOS','EQUIPAMENTO DE PROTEÇÃO INDIVIDUAL','CONCLUSÃO','CONDIÇÕES DE TRABALHOS NÃO AVALIADOS','REFERÊNCIAS LEGAIS','ENCERRAMENTO'];
+ const headings=labels.map(x=>matchHeading(body,x)),ordem=[...body.children];
+ if(headings.some((p,i)=>!p||(i>0&&ordem.indexOf(p)<=ordem.indexOf(headings[i-1]))))throw Error('Não foi possível validar a ordem dos itens 11 a 16 do LTCAT.');
+ const styleId=attr(kids(kids(headings[0],'pPr')[0],'pStyle')[0],'val');
+ const styleFile=dest.file('word/styles.xml'),numFile=dest.file('word/numbering.xml');
+ if(!styleId||!styleFile||!numFile)throw Error('Não foi possível localizar o estilo de Título 1 do LTCAT.');
+ const styles=parse(await styleFile.async('string')),st=getEls(styles,'style').find(x=>attr(x,'styleId')===styleId);
+ const styleNumId=attr(kids(kids(kids(st,'pPr')[0],'numPr')[0],'numId')[0],'val');
+ const directNumId=attr(kids(kids(kids(headings[0],'pPr')[0],'numPr')[0],'numId')[0],'val');
+ const numbering=parse(await numFile.async('string')),root=numbering.documentElement,nums=kids(root,'num');
+ const original=nums.find(n=>attr(n,'numId')===(directNumId||styleNumId));
+ if(!original)throw Error('Não foi possível localizar a lista original dos títulos do LTCAT.');
+ const listId=Math.max(0,...nums.map(n=>Number(attr(n,'numId'))||0))+1;
+ const instance=original.cloneNode(true);wAttr(instance,'numId',listId);
+ for(const ov of kids(instance,'lvlOverride'))if(attr(ov,'ilvl')==='0')ov.remove();
+ const override=make(numbering,'lvlOverride');wAttr(override,'ilvl','0');
+ const start=make(numbering,'startOverride');wAttr(start,'val','11');override.appendChild(start);instance.appendChild(override);root.appendChild(instance);
+ dest.file('word/numbering.xml',ser(numbering));
+ // Mantém o estilo original de Título 1 e a numeração interna do Word, com início explícito no 11.
+ const beforeNum=new Set(['pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl']);
+ for(const h of headings){
+  const pr=ensure(h,'pPr');for(const n of kids(pr,'numPr'))n.remove();
+  const numPr=make(h.ownerDocument,'numPr'),lvl=make(h.ownerDocument,'ilvl'),id=make(h.ownerDocument,'numId');
+  wAttr(lvl,'val','0');wAttr(id,'val',listId);numPr.appendChild(lvl);numPr.appendChild(id);
+  const anchor=[...pr.children].find(n=>!beforeNum.has(n.localName));pr.insertBefore(numPr,anchor||null);
+ }
  return listId;
 }
 
@@ -947,6 +1009,7 @@ async function generateFull(state){const pendencias=pendenciasPlanilha(state.row
   const anexosResult=await appendAnnexImages(xml,dest,issues);
   const referenceHead=matchHeading(body,'REFERÊNCIAS LEGAIS');if(referenceHead){const pr=ensure(referenceHead,'pPr');let b=kids(pr,'pageBreakBefore')[0];if(!b){b=make(xml,'pageBreakBefore');pr.appendChild(b)}wAttr(b,'val','1');}
   const closingHead=matchHeading(body,'ENCERRAMENTO');if(closingHead){const pr=ensure(closingHead,'pPr');let pb=kids(pr,'pageBreakBefore')[0];if(!pb){pb=make(xml,'pageBreakBefore');pr.appendChild(pb)}wAttr(pb,'val','1');}
+ await corrigirNumeracaoTitulosFinais(dest,body);
  const d=$('data').value.split('-').map(Number),months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];if(d.length===3&&d[0]>2000&&d[1]>=1&&d[1]<=12)updateDate(xml,{year:d[0],month:months[d[1]-1],day:String(d[2]).padStart(2,'0')});
  // Atualizar também o ano da capa quando a data escolhida for de outro ano.
  const cover=getEls(xml,'p').find(p=>/^20\d{2}$/.test(pTxt(p).trim()));if(cover&&d.length===3)setP(cover,String(d[0]));
