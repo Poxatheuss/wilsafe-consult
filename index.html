@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.15</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.16</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#163147;background:#f0f4f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe9ed;padding:22px max(25px,calc((100vw - 1100px)/2))}.sub{color:#627782;font-size:14px;line-height:1.55}h1{margin:0;font-size:25px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 12px}strong{font-weight:700}main{max-width:1110px;margin:25px auto 55px;padding:0 14px}.card{background:white;border:1px solid #dce5e8;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 9px #17394a07}label{display:block;font-weight:700;font-size:13px;margin:12px 0 7px}input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid #bbcbd2;border-radius:9px;padding:10px 12px;font:14px Arial;color:#17394a;background:#fff;min-width:0}input[type=file]{padding:12px;background:#f9fbfc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pill{color:#178372;font-size:12px;border:1px solid #c4e6db;border-radius:99px;padding:5px 9px;display:inline-block;font-weight:700;background:#f1faf7}button{background:#146d70;color:white;border:0;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;cursor:pointer}button:hover{background:#115a5c}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e8f2f2;color:#14595a}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}td,th{padding:9px 7px;border-bottom:1px solid #e0e7eb;text-align:left;vertical-align:middle}th{background:#eff5f5}td input,td select{padding:7px!important;font-size:12px!important}.scroll{overflow:auto;max-height:520px;border:1px solid #e0e8eb;border-radius:9px}.status{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:12px;background:#eff4f5;white-space:pre-wrap;line-height:1.55}.status.good{background:#e7f7f0;color:#136645}.status.bad{background:#fff1ed;color:#a23821}.good{color:#22805f}.bad{color:#bc562f}#warn{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#855a18;margin-top:10px}footer{text-align:center;margin:30px;font-size:12px;color:#677d85}@media(max-width:650px){.grid,.grid.three{grid-template-columns:1fr}main{margin-top:14px}h1{font-size:20px}}
 
 /* Cadastro de abreviações de funções (sem alterar os quadros V18). */
@@ -21,7 +21,7 @@
 #bmf-hub-nav a.is-active,#bmf-hub-nav a[aria-current="page"]{background:#e1f5ea;color:#12523e}
 #bmf-hub-nav a:hover:not(.is-active){background:#ffffff20}
 @media(max-width:600px){#bmf-hub-nav{gap:7px;padding:9px 12px}#bmf-hub-nav .bmf-hub-brand{width:100%;font-size:13px}#bmf-hub-nav a{padding:7px 9px;font-size:12px}}
-</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.15 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.16 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT modelo incorporado é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div></div><p class="sub">O LTCAT modelo aprovado da EM Benedito Cleto já está incorporado e será utilizado automaticamente. O Word dos quadros atualizados é obrigatório e independente do LTCAT modelo. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -944,6 +944,31 @@ async function criarListaAutomaticaQuadros(dest,prefixo="10"){
  return listId;
 }
 
+// V19.16 — exclusivamente o título EMPRESA RESPONSÁVEL: item 2, não 1.1.
+async function corrigirTituloEmpresaResponsavel(dest,body){
+ const first=matchHeading(body,'IDENTIFICAÇÃO DA UNIDADE');
+ const target=matchHeading(body,'EMPRESA RESPONSÁVEL PELA ELABORAÇÃO DO LTCAT');
+ if(!first||!target)return false;
+ const firstPr=kids(first,'pPr')[0],direct=attr(kids(kids(firstPr,'numPr')[0],'numId')[0],'val');
+ const styleId=attr(kids(firstPr,'pStyle')[0],'val');
+ const file=dest.file('word/styles.xml');if(!direct&&(!file||!styleId))return false;
+ let numId=direct;
+ if(!numId){
+  const styles=parse(await file.async('string'));
+  const st=getEls(styles,'style').find(n=>attr(n,'styleId')===styleId);
+  numId=attr(kids(kids(kids(st,'pPr')[0],'numPr')[0],'numId')[0],'val');
+ }
+ if(!numId||numId==='0')return false;
+ // Mesma lista do item 1, nível 0 explícito: próxima numeração principal = 2.
+ // Não criar outra lista nem alterar estilos, texto, recuos ou qualquer outro parágrafo.
+ const pr=ensure(target,'pPr');for(const n of kids(pr,'numPr'))n.remove();
+ const numPr=make(target.ownerDocument,'numPr'),level=make(target.ownerDocument,'ilvl'),id=make(target.ownerDocument,'numId');
+ wAttr(level,'val','0');wAttr(id,'val',numId);numPr.appendChild(level);numPr.appendChild(id);
+ const before=new Set(['pStyle','keepNext','keepLines','pageBreakBefore','framePr','widowControl']);
+ const anchor=[...pr.children].find(n=>!before.has(n.localName));pr.insertBefore(numPr,anchor||null);
+ return true;
+}
+
 // V19.13 — fixar a sequência automática dos seis títulos finais sem interferir nas listas 10.x e 14.x.
 async function corrigirNumeracaoTitulosFinais(dest,body){
  const labels=['MÉTODOS, TÉCNICAS E EQUIPAMENTOS UTILIZADOS','EQUIPAMENTO DE PROTEÇÃO INDIVIDUAL','CONCLUSÃO','CONDIÇÕES DE TRABALHOS NÃO AVALIADOS','REFERÊNCIAS LEGAIS','ENCERRAMENTO'];
@@ -1112,6 +1137,7 @@ async function generateFull(state){const pendencias=pendenciasPlanilha(state.row
   const anexosResult=await appendAnnexImages(xml,dest,issues);
   const referenceHead=matchHeading(body,'REFERÊNCIAS LEGAIS');if(referenceHead){const pr=ensure(referenceHead,'pPr');let b=kids(pr,'pageBreakBefore')[0];if(!b){b=make(xml,'pageBreakBefore');pr.appendChild(b)}wAttr(b,'val','1');}
   const closingHead=matchHeading(body,'ENCERRAMENTO');if(closingHead){const pr=ensure(closingHead,'pPr');let pb=kids(pr,'pageBreakBefore')[0];if(!pb){pb=make(xml,'pageBreakBefore');pr.appendChild(pb)}wAttr(pb,'val','1');}
+ await corrigirTituloEmpresaResponsavel(dest,body);
  await corrigirNumeracaoTitulosFinais(dest,body);
  const d=$('data').value.split('-').map(Number),months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];if(d.length===3&&d[0]>2000&&d[1]>=1&&d[1]<=12)updateDate(xml,{year:d[0],month:months[d[1]-1],day:String(d[2]).padStart(2,'0')});
  // Atualizar também o ano da capa quando a data escolhida for de outro ano.
