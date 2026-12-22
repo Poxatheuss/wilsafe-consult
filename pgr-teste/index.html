@@ -3,7 +3,7 @@
 #inventory h3.sector-title{padding:12px;border-left:6px solid var(--sector);background:var(--sector-bg);border-radius:6px;margin-top:24px}#inventory details[data-id]{border-left:5px solid var(--sector);background:var(--sector-bg)}#inventory details[data-id][open]{background:white}</style>
 <style>
 @media(min-width:900px){main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}#pgrnav{grid-column:1;grid-row:1/span 30;position:sticky;top:15px}main>section,main>.note{grid-column:2;margin:0}}#pgrnav button{display:block;width:100%;text-align:left;margin:5px 0}#pgrnav button.active{background:#17684e;color:white}#pgrnav{background:white;padding:14px;border-radius:12px}main>section[hidden]{display:none} .charrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin:8px 0} .charrow button{align-self:end}
-</style></head><body><header><div><small>WILSAFE CONSULTORIA · PREFEITURA DE SOROCABA</small><h1>Gerador de PGR</h1><!-- Controle permanente: atualizar a revisão e a data efetiva do cabeçalho a cada alteração aprovada do PGR, mantendo a base V02. --><small id="pgrRevision" style="display:block">REVISÃO 0.2.3 · DATA 21/12/2026</small></div><span class="pill" style="color:#194d3c">CARACTERIZAÇÃO POR MODELO</span></header><main><div class="note"><b>Versão de homologação.</b> O Word gerado é um rascunho para testar GHE e inventário. Os capítulos complementares ainda podem conter dados do modelo de origem; não utilize para entrega oficial. Arquivos processados localmente no navegador, sem envio ao GitHub.</div>
+</style></head><body><header><div><small>WILSAFE CONSULTORIA · PREFEITURA DE SOROCABA</small><h1>Gerador de PGR</h1><!-- Controle permanente: atualizar a revisão e a data efetiva do cabeçalho a cada alteração aprovada do PGR, mantendo a base V02. --><small id="pgrRevision" style="display:block">REVISÃO 0.2.4 · DATA 22/12/2026</small></div><span class="pill" style="color:#194d3c">CARACTERIZAÇÃO POR MODELO</span></header><main><div class="note"><b>Versão de homologação.</b> O Word gerado é um rascunho para testar GHE e inventário. Os capítulos complementares ainda podem conter dados do modelo de origem; não utilize para entrega oficial. Arquivos processados localmente no navegador, sem envio ao GitHub.</div>
 <section><h2>1. Modelo e dados da unidade</h2><div class="grid"><div><label>Modelo aprovado</label><select id="model"><option value="0">Educação – E.M.</option><option value="1">Saúde sem dados epidemiológicos</option><option value="2" selected>Saúde com dados epidemiológicos</option><option value="3">CRAS – Geral</option></select></div><div><label>Nome da unidade</label><input id="unit" placeholder="Ex.: UBS PAINEIRAS - SES" value="UBS PAINEIRAS - SES"></div><div><label>ART</label><input id="art" value="2620262226903"></div><div><label>Endereço</label><input id="address" placeholder="Endereço da unidade"></div><div><label>Bairro</label><input id="district" placeholder="Bairro"></div><div><label>Data de levantamento</label><input type="date" id="date"></div></div></section>
 <section><h2>2. Arquivos de entrada</h2><div class="grid"><div><label>Planilha de servidores (.xlsx)</label><input type="file" id="sheet" accept=".xlsx"></div><div><label>WORD dos quadros de súmulas atualizados (.docx) — Biblioteca atualizável</label><input type="file" id="lib" accept=".docx"></div></div><div class="bar"><button id="load">Importar e organizar GHEs</button><span class="muted">Cabeçalhos por nome; não exige posição fixa. Chefias CS/CD pelo código.</span></div><div id="status" class="status"></div></section>
 <section><h2>3. Biblioteca de riscos por linha</h2><p class="muted">Riscos extraídos dos três modelos originais. Cada variante mantém seu texto. Valores de avaliações anteriores não comprovam a exposição desta unidade: revisar cada linha antes de exportar.</p><div><label for="search">Pesquisar risco</label><input id="search" type="search" placeholder="Digite qualquer parte do risco ou função (ex.: PEB I, inspetor, ruído)"></div><div class="bar"><button id="newrisk">+ Cadastrar risco</button><button class="secondary" id="backup">Exportar biblioteca</button><label class="secondary" style="margin:0">Importar backup <input type="file" id="restore" accept=".json" style="width:200px"></label></div><div id="riskForm" class="hidden"></div><div id="libstatus" class="muted"></div><div id="riskcount" class="muted" role="status"></div><div id="risklist" style="max-height:560px;overflow:auto;margin-top:12px"></div></section>
@@ -42,7 +42,7 @@ function libraryOptions(){renderRiskList();persist();for(let g of groups){let p=
 function calc(v){let s=+v[9],p=+v[10];return Number.isInteger(s)&&Number.isInteger(p)&&s>=1&&s<=5&&p>=1&&p<=5?s*p:''}function color(c){return c===''?'#ddd':c<=4?'#00ff00':c<=9?'#ffff00':'#ff0000'}
 function riskEditor(r,i,g){return `<details class="risk" data-risk-id="${g.id}-${i}"><summary><span style="font-weight:700;color:inherit" data-risk-title>Risco ${i+1}: ${esc(r.v[0].replace(/\n/g,' '))}</span> <span class="pill" data-risk-status>${r.review?'Revisado':'Pendente de revisão'}</span></summary><div class="bar"><button type="button" class="secondary" data-import-ca="${i}" data-g="${g.id}">Importar CAs</button><button class="danger" data-remove="${i}" data-g="${g.id}">Excluir</button></div><div class="grid">${fields.map((f,j)=>j===11?`<div><label>${f} – cálculo</label><div id="c-${g.id}-${i}" style="padding:10px;background:${color(calc(r.v))}">${calc(r.v)||'Pendente'}</div></div>`:`<div><label>${esc(f)}</label>${j===9||j===10?`<select data-r="${i}" data-j="${j}" data-g="${g.id}"><option value="">Selecione</option>${[1,2,3,4,5].map(n=>`<option ${String(n)===String(r.v[j])?'selected':''}>${n}</option>`).join('')}</select>`:`<textarea data-r="${i}" data-j="${j}" data-g="${g.id}">${esc(r.v[j])}</textarea>`}</div>`).join('')}</div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" data-review="${i}" data-g="${g.id}" ${r.review?'checked':''}> Linha revisada para esta função/unidade</label></details>`}
 function sectorStyle(g){let h=0;for(let c of key(g.sector))h=(h*31+c.charCodeAt(0))>>>0;let hue=h%360;return ' --sector:hsl('+hue+' 45% 42%);--sector-bg:hsl('+hue+' 40% 94%);'}
-function render(){let open=new Set([...document.querySelectorAll('details[data-id][open]')].map(x=>x.dataset.id));sortGroups();$('counts').innerHTML=`<span class="pill">${stats.total} registros importados</span><span class="pill">${groups.reduce((a,g)=>a+g.count,0)} incluídos</span><span class="pill">${stats.excluded} sem setor</span><span class="pill">${groups.length} quadros</span><span class="pill">${groups.filter(g=>g.err).length} súmulas pendentes</span>`;$('ghe').innerHTML=`<table><thead><tr><th>GHE</th><th>SETOR</th><th>FUNÇÕES</th><th>Nº Servidores</th></tr></thead><tbody>${groups.map(g=>`<tr style="background:${"hsl("+((g.ghe*137.5)%360)+" 35% 94%)"}"><td>${g.ghe}</td><td>${esc(g.sector)}</td><td>${esc(title(g.name))}${g.err?'<div class="warn">'+esc(g.err)+'</div>':''}</td><td>${String(g.count).padStart(2,'0')}</td></tr>`).join('')}<tr><th colspan="3">Número de Servidores (as)</th><th>${groups.reduce((a,g)=>a+g.count,0)}</th></tr></tbody></table>`;let m=MODELS[+$('model').value],idx={},html='';for(let g of groups){let n=idx[g.ghe]=(idx[g.ghe]||0)+1;if(n===1)html+=`<h3 class="sector-title" style="${sectorStyle(g)}">${m.start}.${g.ghe}. ${esc(g.sector.toUpperCase())}</h3>`;html+=`<details style="${sectorStyle(g)}" data-id="${g.id}" ${open.has(String(g.id))?'open':''}><summary>${m.start}.${g.ghe}.${n}. ${esc(g.name.toUpperCase())} <span>· ${g.count} servidor(es) · ${g.risks.length} risco(s) ${g.err?'· PENDÊNCIA':''}</span></summary><div class="grid"><div><label>Setor (editável)</label><input data-field="sector" data-g="${g.id}" value="${esc(g.sector)}"></div><div><label>Jornada de trabalho</label><input data-field="hours" data-g="${g.id}" class="${g.hours?'':'yellow'}" value="${esc(g.hours)}" placeholder="Ex.: 8 ou 08:30" title="Informe horas ou horas:minutos. Ex.: 8 → 08:00 (hh:mm)"></div><div><label>Condições informadas</label><div class="muted">${esc(g.conditions.join('; '))}</div></div><div><label>Utilização de EPI</label><input data-field="epi" data-g="${g.id}" value="${esc(g.epi)}"></div><div><label>Recomendação de EPC</label><input data-field="epc" data-g="${g.id}" value="${esc(g.epc)}"></div><div><label>Recomendação de EPI</label><input data-field="rec" data-g="${g.id}" value="${esc(g.rec)}"></div></div>${g.err?`<p class="warn">${esc(g.err)} · ${esc(g.raw)} ${esc(g.code)}</p><label>Vincular súmula manualmente</label><select data-match="${g.id}"><option value="">Escolher...</option>${sums.map((s,i)=>`<option value="${i}">${esc(s.name)} ${esc(s.code)}</option>`).join('')}</select>`:''}<label>Súmula de atribuições</label><textarea data-field="desc" data-g="${g.id}" rows="5" class="${g.err?'yellow':''}">${esc(g.desc)}</textarea><label>Observação</label><textarea data-field="obs" data-g="${g.id}">${esc(g.obs)}</textarea><label>Selecionar risco da biblioteca para esta função</label><input type="search" data-risk-search="${g.id}" value="${esc(riskQueries.get(g.id)||'')}" placeholder="Digite qualquer parte do risco ou função (ex.: PEB I, inspetor, ruído)" aria-label="Pesquisar risco para esta função"><select id="pick-${g.id}">${library.map((r,i)=>`<option value="${i}">${esc(r.name)} · ${esc(r.origin.split(' / ').pop())}</option>`).join('')}</select><div class="bar"><button data-add="${g.id}">+ Adicionar risco selecionado</button><button type="button" class="secondary" data-import-ca-all="${g.id}">Aplicar CAs a todos os riscos do GHE</button><button class="secondary" data-copy="${g.id}">Copiar riscos de outra função</button><button class="danger" data-delete="${g.id}">Excluir quadro</button></div>${g.risks.map((r,i)=>riskEditor(r,i,g)).join('')}</details>`}$('inventory').innerHTML=html||'<p class="muted">Importe os arquivos para iniciar.</p>';for(let g of groups)fillRiskSelect($('pick-'+g.id),riskQueries.get(g.id)||'');renderLaws()}
+function render(){let open=new Set([...document.querySelectorAll('details[data-id][open]')].map(x=>x.dataset.id));sortGroups();$('counts').innerHTML=`<span class="pill">${stats.total} registros importados</span><span class="pill">${groups.reduce((a,g)=>a+g.count,0)} incluídos</span><span class="pill">${stats.excluded} sem setor</span><span class="pill">${groups.length} quadros</span><span class="pill">${groups.filter(g=>g.err).length} súmulas pendentes</span>`;$('ghe').innerHTML=`<table><thead><tr><th>GHE</th><th>SETOR</th><th>FUNÇÕES</th><th>Nº Servidores</th></tr></thead><tbody>${groups.map(g=>`<tr style="background:${"hsl("+((g.ghe*137.5)%360)+" 35% 94%)"}"><td>${g.ghe}</td><td>${esc(g.sector)}</td><td>${esc(title(g.name))}${g.err?'<div class="warn">'+esc(g.err)+'</div>':''}</td><td>${String(g.count).padStart(2,'0')}</td></tr>`).join('')}<tr><th colspan="3">Número de Servidores (as)</th><th>${groups.reduce((a,g)=>a+g.count,0)}</th></tr></tbody></table>`;let m=MODELS[+$('model').value],idx={},html='';for(let g of groups){let n=idx[g.ghe]=(idx[g.ghe]||0)+1;if(n===1)html+=`<h3 class="sector-title" style="${sectorStyle(g)}">${m.start}.${g.ghe}. ${esc(g.sector.toUpperCase())}</h3>`;html+=`<details style="${sectorStyle(g)}" data-id="${g.id}" ${open.has(String(g.id))?'open':''}><summary>${m.start}.${g.ghe}.${n}. ${esc(g.name.toUpperCase())} <span>· ${g.count} servidor(es) · ${g.risks.length} risco(s) ${g.err?'· PENDÊNCIA':''}</span></summary><div class="grid"><div><label>Setor (editável)</label><input data-field="sector" data-g="${g.id}" value="${esc(g.sector)}"></div><div><label>Jornada de trabalho</label><input data-field="hours" data-g="${g.id}" class="${g.hours?'':'yellow'}" value="${esc(g.hours)}" placeholder="Ex.: 8 ou 08:30" title="Informe horas ou horas:minutos. Ex.: 8 → 08:00 (hh:mm)"></div><div><label>Condições informadas</label><div class="muted">${esc(g.conditions.join('; '))}</div></div><div><label>Utilização de EPI</label><input data-field="epi" data-g="${g.id}" value="${esc(g.epi)}"></div><div><label>Recomendação de EPC</label><input data-field="epc" data-g="${g.id}" value="${esc(g.epc)}"></div><div><label>Recomendação de EPI</label><input data-field="rec" data-g="${g.id}" value="${esc(g.rec)}"></div></div><div class="bar"><button type="button" class="secondary" data-copy-pgr-epi="${g.id}">Copiar EPIs para outro cargo</button><span class="muted" role="status" data-pgr-epi-status="${g.id}"></span></div>${g.err?`<p class="warn">${esc(g.err)} · ${esc(g.raw)} ${esc(g.code)}</p><label>Vincular súmula manualmente</label><select data-match="${g.id}"><option value="">Escolher...</option>${sums.map((s,i)=>`<option value="${i}">${esc(s.name)} ${esc(s.code)}</option>`).join('')}</select>`:''}<label>Súmula de atribuições</label><textarea data-field="desc" data-g="${g.id}" rows="5" class="${g.err?'yellow':''}">${esc(g.desc)}</textarea><label>Observação</label><textarea data-field="obs" data-g="${g.id}">${esc(g.obs)}</textarea><label>Selecionar risco da biblioteca para esta função</label><input type="search" data-risk-search="${g.id}" value="${esc(riskQueries.get(g.id)||'')}" placeholder="Digite qualquer parte do risco ou função (ex.: PEB I, inspetor, ruído)" aria-label="Pesquisar risco para esta função"><select id="pick-${g.id}">${library.map((r,i)=>`<option value="${i}">${esc(r.name)} · ${esc(r.origin.split(' / ').pop())}</option>`).join('')}</select><div class="bar"><button data-add="${g.id}">+ Adicionar risco selecionado</button><button type="button" class="secondary" data-import-ca-all="${g.id}">Aplicar CAs a todos os riscos do GHE</button><button class="secondary" data-copy="${g.id}">Copiar riscos de outra função</button><button type="button" class="secondary" data-add-pgr-group="${g.id}">+ Adicionar quadro</button><button class="danger" data-delete="${g.id}">Excluir quadro</button></div>${g.risks.map((r,i)=>riskEditor(r,i,g)).join('')}</details>`}$('inventory').innerHTML=html||'<p class="muted">Importe os arquivos para iniciar.</p>';for(let g of groups)fillRiskSelect($('pick-'+g.id),riskQueries.get(g.id)||'');renderLaws()}
 const LEGAL_INTRO="As súmulas de atribuições e as descrições das atividades consideradas neste documento técnico têm como base de referência as legislações aplicáveis aos cargos e funções da Prefeitura Municipal de Sorocaba, conforme as referências identificadas nas respectivas súmulas de atribuições, especialmente:",LEGAL_END="A fundamentação legal acima descrita constitui a base documental para a identificação das atribuições dos servidores, sendo utilizada como referência na análise das atividades e das condições de trabalho apresentadas neste documento.";
 function normalizeLegalReference(raw){
  let value=String(raw||'').replace(/\s+/g,' ').trim().replace(/[.;]+$/,'');
@@ -203,7 +203,7 @@ $('projectImport').onchange=async()=>{try{let p=JSON.parse(await $('projectImpor
 $('projectNew').onclick=()=>{if(confirm('Limpar o projeto atual? Exporte uma cópia antes de continuar.')){restoreProject({groups:[],stats:{total:0,excluded:0},model:$('model').value,unit:'',art:'',address:'',district:'',date:''});$('sheet').value='';$('lib').value='';saveLocal();showSection(0)}};
 document.addEventListener('input',queueSave);document.addEventListener('change',queueSave);document.addEventListener('click',queueSave);window.addEventListener('pagehide',saveLocal);
 let oldRender=render;render=function(){oldRender();applyFilter();queueSave()};
-let toolsBar=document.createElement('div');toolsBar.className='bar';toolsBar.innerHTML='<input id="groupFilter" placeholder="Pesquisar setor, função ou risco"><button class="secondary" id="expandGroups">Expandir quadros</button><button class="secondary" id="collapseGroups">Recolher quadros</button><button class="secondary" id="bulkHours">Jornada em massa</button>';
+let toolsBar=document.createElement('div');toolsBar.className='bar';toolsBar.innerHTML='<input id="groupFilter" placeholder="Pesquisar setor, função ou risco"><button class="secondary" id="expandGroups">Expandir quadros</button><button class="secondary" id="collapseGroups">Recolher quadros</button><button class="secondary" id="bulkHours">Jornada em massa</button><button type="button" id="addPgrGroup">+ Adicionar quadro</button><span class="muted" id="pgrGroupActionStatus" role="status"></span>';
 $('inventory').before(toolsBar);
 function applyFilter(){let q=norm($('groupFilter').value),visible=new Set();for(let g of groups){let panel=document.querySelector('details[data-id="'+g.id+'"]');if(!panel)continue;let ok=norm(g.sector+' '+g.name+' '+g.risks.map(r=>r.v[0]).join(' ')).includes(q);panel.hidden=!ok;if(ok)visible.add(g.ghe)}for(let h of document.querySelectorAll('.sector-title')){let next=h.nextElementSibling,ok=false;while(next&&next.matches('details[data-id]')){if(!next.hidden)ok=true;next=next.nextElementSibling}h.hidden=!ok}}
 $('groupFilter').oninput=applyFilter;$('expandGroups').onclick=()=>document.querySelectorAll('details[data-id]:not([hidden])').forEach(x=>x.open=true);$('collapseGroups').onclick=()=>document.querySelectorAll('details[data-id]').forEach(x=>x.open=false);
@@ -290,5 +290,160 @@ $('profileImport').onchange=async()=>{try{let a=JSON.parse(await $('profileImpor
 let makeGroupsBeforeProfiles=makeGroups;makeGroups=function(data){makeGroupsBeforeProfiles(data);fillProfiles()};
 let loadBeforeProfiles=$('load').onclick;$('load').onclick=async()=>{if(groups.length&&!confirm('Importar nova planilha substituirá os quadros do projeto atual. Salve o projeto antes. Continuar?'))return;await loadBeforeProfiles()};
 profileControls();
+
+
+/* REVISÃO 0.2.4 (22/12/2026), base V02.
+   Cópia de EPIs: Utilização (epi) e Recomendação (rec), independentemente ou ambas,
+   entre quadros selecionados; acrescentar sem repetir itens idênticos (separados por
+   ponto e vírgula) ou substituir após confirmação. EPC e riscos permanecem intactos.
+   Adição manual de quadro: setor existente/novo, súmula da biblioteca ou cargo digitado,
+   número de servidores; não altera registros importados, outros quadros ou referências.
+   As súmulas e referências legais vinculadas são mantidas integralmente. Função sem
+   correspondência fica pendente de vinculação. O quadro inicia sem riscos. */
+function epiNotApplicable(value){
+  return /^(?:N\s*[/.\-]?\s*A\.?|NÃO SE APLICA|NÃO APLICÁVEL)$/i.test(String(value??'').trim())||!String(value??'').trim();
+}
+function epiItems(value){
+  return String(value??'').split(/[;\r\n]+/).map(s=>s.trim()).filter(s=>!epiNotApplicable(s));
+}
+function appendEpiText(current,source){
+  const incoming=epiItems(source);
+  if(!incoming.length)return String(current??'');
+  const existing=epiItems(current);
+  const signature=s=>norm(s).replace(/\s+/g,' ');
+  const seen=new Set(existing.map(signature)),added=[];
+  for(const item of incoming){const id=signature(item);if(!seen.has(id)){seen.add(id);added.push(item)}}
+  if(!added.length)return String(current??'');
+  if(!existing.length)return added.join('; ');
+  const prefix=String(current??'').trimEnd();
+  return prefix+(prefix.endsWith(';')?' ':'; ')+added.join('; ');
+}
+function transferPgrEpis(source,targets,fields,mode){
+  let changed=0;
+  for(const target of targets){
+    if(target===source)continue;
+    let altered=false;
+    for(const field of fields){
+      if(!['epi','rec'].includes(field))continue;
+      const next=mode==='replace'?String(source[field]??''):appendEpiText(target[field],source[field]);
+      if(next!==target[field]){target[field]=next;altered=true}
+    }
+    if(altered)changed++;
+  }
+  return changed;
+}
+const pgrEpiCopyDialog=document.createElement('dialog');
+pgrEpiCopyDialog.id='pgrEpiCopyDialog';
+pgrEpiCopyDialog.setAttribute('aria-labelledby','pgrEpiCopyTitle');
+pgrEpiCopyDialog.style.cssText='border:1px solid #bccdc5;border-radius:12px;padding:22px;width:min(660px,calc(100% - 28px));max-height:90vh;overflow:auto;color:inherit';
+pgrEpiCopyDialog.innerHTML='<form id="pgrEpiCopyForm"><h2 id="pgrEpiCopyTitle">Copiar EPIs para outros cargos</h2><div class="muted">Cargo de origem:</div><p id="pgrEpiOrigin" style="font-weight:700;margin:5px 0 12px"></p><fieldset style="border:1px solid #bccdc5;border-radius:6px"><legend>Campos a copiar</legend><label><input type="checkbox" id="pgrCopyUse" checked style="width:auto"> Utilização de EPI</label><label><input type="checkbox" id="pgrCopyRec" checked style="width:auto"> Recomendação de EPI</label></fieldset><label for="pgrCopyMode">Como copiar</label><select id="pgrCopyMode"><option value="append">Acrescentar sem duplicar itens</option><option value="replace">Substituir os campos selecionados</option></select><label for="pgrEpiTargetSearch">Pesquisar cargos de destino</label><input type="search" id="pgrEpiTargetSearch" placeholder="Setor ou função"><div class="bar"><button type="button" class="secondary" id="pgrEpiSelectAll">Marcar resultados</button><button type="button" class="secondary" id="pgrEpiClearAll">Desmarcar todos</button></div><div id="pgrEpiTargets" style="border:1px solid #bccdc5;border-radius:6px;padding:8px;max-height:240px;overflow:auto"></div><p class="muted">Confira a aplicabilidade dos EPIs às atividades de cada cargo. O EPC e os riscos não serão alterados.</p><div class="bar"><button type="submit">Confirmar cópia</button><button type="button" class="secondary" id="pgrEpiCancel">Cancelar</button></div></form>';
+document.body.append(pgrEpiCopyDialog);
+let pgrEpiSource=null;
+function openPgrEpiCopy(source){
+  const others=groups.filter(g=>g!==source);
+  if(!others.length)return alert('Não há outro cargo cadastrado para receber os EPIs.');
+  pgrEpiSource=source;
+  $('pgrEpiOrigin').textContent='GHE '+source.ghe+' · '+source.sector+' / '+source.name;
+  $('pgrCopyUse').checked=true;$('pgrCopyRec').checked=true;$('pgrCopyMode').value='append';
+  $('pgrEpiTargetSearch').value='';
+  const box=$('pgrEpiTargets');box.replaceChildren();
+  for(const g of others){
+    const label=document.createElement('label'),check=document.createElement('input');
+    label.style.cssText='display:flex;gap:8px;align-items:center;padding:5px;margin:0';
+    check.type='checkbox';check.value=String(g.id);check.style.width='auto';
+    label.append(check,document.createTextNode('GHE '+g.ghe+' · '+g.sector+' / '+g.name));box.append(label);
+  }
+  pgrEpiCopyDialog.showModal();
+}
+$('pgrEpiTargetSearch').oninput=()=>{
+  const q=norm($('pgrEpiTargetSearch').value);
+  for(const label of $('pgrEpiTargets').children)label.style.display=norm(label.textContent).includes(q)?'flex':'none';
+};
+$('pgrEpiSelectAll').onclick=()=>{for(const label of $('pgrEpiTargets').children)if(label.style.display!=='none')label.querySelector('input').checked=true};
+$('pgrEpiClearAll').onclick=()=>{for(const box of $('pgrEpiTargets').querySelectorAll('input'))box.checked=false};
+$('pgrEpiCancel').onclick=()=>pgrEpiCopyDialog.close();
+$('pgrEpiCopyForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!groups.includes(pgrEpiSource)){pgrEpiCopyDialog.close();return alert('O cargo de origem não está mais disponível.')}
+  const fields=[$('pgrCopyUse').checked?'epi':'',$('pgrCopyRec').checked?'rec':''].filter(Boolean);
+  const ids=new Set([...$('pgrEpiTargets').querySelectorAll('input:checked')].map(i=>i.value));
+  const targets=groups.filter(g=>g!==pgrEpiSource&&ids.has(String(g.id)));
+  if(!fields.length)return alert('Selecione pelo menos um campo de EPI.');
+  if(!targets.length)return alert('Selecione pelo menos um cargo de destino.');
+  const mode=$('pgrCopyMode').value;
+  if(mode==='replace'&&!confirm('Substituir integralmente os campos de EPI selecionados em '+targets.length+' quadro(s), inclusive por N/A ou vazio se for o conteúdo da origem?'))return;
+  const changed=transferPgrEpis(pgrEpiSource,targets,fields,mode);
+  // Atualizar somente os campos editáveis de EPI, sem recolher os quadros ou riscos.
+  for(const input of $('inventory').querySelectorAll('input[data-field="epi"],input[data-field="rec"]')){
+    const target=targets.find(g=>String(g.id)===input.dataset.g);
+    if(target&&fields.includes(input.dataset.field))input.value=target[input.dataset.field];
+  }
+  saveLocal();pgrEpiCopyDialog.close();
+  $('pgrGroupActionStatus').textContent=changed?('EPIs copiados para '+changed+' quadro(s).'):'Nenhuma alteração: os campos já estão preenchidos com os mesmos itens ou a origem não contém EPIs para acrescentar.';
+  const sourceStatus=[...$('inventory').querySelectorAll('[data-pgr-epi-status]')].find(el=>el.dataset.pgrEpiStatus===String(pgrEpiSource.id));
+  if(sourceStatus)sourceStatus.textContent=$('pgrGroupActionStatus').textContent;
+};
+const pgrAddGroupDialog=document.createElement('dialog');
+pgrAddGroupDialog.id='pgrAddGroupDialog';
+pgrAddGroupDialog.setAttribute('aria-labelledby','pgrAddGroupTitle');
+pgrAddGroupDialog.style.cssText=pgrEpiCopyDialog.style.cssText;
+pgrAddGroupDialog.innerHTML='<form id="pgrAddGroupForm"><h2 id="pgrAddGroupTitle">Adicionar quadro</h2><label for="pgrNewSector">Setor (selecione ou digite um novo)</label><input id="pgrNewSector" list="pgrSectorOptions" required><datalist id="pgrSectorOptions"></datalist><label for="pgrNewSum">Função da biblioteca de súmulas</label><select id="pgrNewSum"></select><div id="pgrManualJob"><label for="pgrNewJob">Função (digite manualmente)</label><input id="pgrNewJob" required><label for="pgrNewCode">Código da súmula, se houver (CS/CD)</label><input id="pgrNewCode" placeholder="Ex.: CS001"></div><label for="pgrNewCount">Nº de servidores</label><input type="number" min="1" step="1" id="pgrNewCount" value="1" required><label for="pgrNewHours">Jornada (opcional)</label><input id="pgrNewHours" placeholder="Ex.: 8 ou 08:30"><p class="muted">O quadro será criado sem riscos e com os EPIs a preencher. Caso a súmula não seja localizada, o quadro ficará pendente de vinculação.</p><div class="bar"><button type="submit">Adicionar quadro</button><button type="button" class="secondary" id="pgrAddGroupCancel">Cancelar</button></div></form>';
+document.body.append(pgrAddGroupDialog);
+function makePgrManualGroup({sector,job,jobCode,count,hours,summary}){
+  const m=MODELS[+$('model').value];
+  const newSector=String(sector??'').trim(),rawJob=String(job??'').trim(),c=code(jobCode);
+  if(!newSector||(!summary&&!rawJob))throw Error('Informe o setor e a função.');
+  const total=Number(count);
+  if(!Number.isSafeInteger(total)||total<1)throw Error('Informe um número inteiro de servidores maior que zero.');
+  let found=summary?{s:summary}:lookup({fn:rawJob,code:c});
+  if(summary){const chief=/^CHEFE(?: (?:DA|DE))? (SECAO|DIVISAO)\b/.exec(key(summary.name));if(chief){const chiefCode=code(summary.code),prefix=chief[1]==='SECAO'?'CS':'CD';if(!chiefCode)found={err:'CHEFIA SEM MODELO/SÚMULA'};else if(!chiefCode.startsWith(prefix))found={err:'CÓDIGO INCOMPATÍVEL'}}}
+  const name=found.s?.name||summary?.name||rawJob;
+  const summaryCode=found.s?.code||code(summary?.code)||c;
+  const normalizedSector=groups.find(g=>key(g.sector)===key(newSector))?.sector||m.order.find(s=>key(s)===key(newSector))||title(newSector);
+  if(groups.some(g=>key(g.sector)===key(normalizedSector)&&key(g.name)===key(name)&&(!/^CHEFE/.test(key(name))||code(g.code)===summaryCode)))throw Error('Já existe um quadro para essa função e setor.');
+  let workHours=String(hours??'').trim();
+  if(workHours){workHours=formatHours(workHours);if(workHours===null||!workHours)throw Error('Informe uma jornada válida, como 8 ou 7:30.')}
+  else {
+    workHours=Object.entries(m.jobs).find(([n])=>key(n)===key(name))?.[1]||'';
+    if(!workHours){const all=[...new Set(MODELS.flatMap(model=>Object.entries(model.jobs).filter(([n])=>key(n)===key(name)).map(([,h])=>h)))];if(all.length===1)workHours=all[0]}
+    workHours=formatHours(workHours)??workHours;
+  }
+  return {id:nextId,sector:normalizedSector,name,base:name,suffix:'',count:total,desc:found.s?.desc||'',laws:[...(found.s?.laws||[])],err:found.err||'',hours:workHours,obs:'N/A',epi:'N/A',epc:'N/A',rec:'N/A',risks:[],raw:rawJob||name,code:summaryCode,conditions:[]};
+}
+function togglePgrManualJob(){
+  const manual=$('pgrNewSum').value==='';
+  $('pgrManualJob').hidden=!manual;$('pgrNewJob').required=manual;
+}
+function openPgrAddGroup(sector=''){
+  $('pgrAddGroupForm').reset();
+  $('pgrNewSector').value=sector;
+  const sectors=[...new Set([...groups.map(g=>g.sector),...MODELS[+$('model').value].order])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  $('pgrSectorOptions').replaceChildren(...sectors.map(s=>{const o=document.createElement('option');o.value=s;return o}));
+  const select=$('pgrNewSum');select.replaceChildren(new Option('Digitar função manualmente',''));
+  const ordered=sums.map((s,i)=>({s,i})).sort((a,b)=>a.s.name.localeCompare(b.s.name,'pt-BR'));
+  for(const {s,i} of ordered)select.add(new Option(s.name+(s.code?' · '+s.code:''),String(i)));
+  togglePgrManualJob();pgrAddGroupDialog.showModal();
+}
+$('pgrNewSum').onchange=togglePgrManualJob;
+$('pgrAddGroupCancel').onclick=()=>pgrAddGroupDialog.close();
+$('pgrAddGroupForm').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const selected=$('pgrNewSum').value;
+    const summary=selected===''?null:sums[Number(selected)];
+    const group=makePgrManualGroup({sector:$('pgrNewSector').value,job:summary?'':$('pgrNewJob').value,jobCode:summary?'':$('pgrNewCode').value,count:$('pgrNewCount').value,hours:$('pgrNewHours').value,summary});
+    nextId++;groups.push(group);
+    $('groupFilter').value='';render();saveLocal();pgrAddGroupDialog.close();
+    $('pgrGroupActionStatus').textContent='Quadro adicionado: '+group.sector+' / '+group.name+'.';
+    const panel=$('inventory').querySelector('details[data-id="'+group.id+'"]');
+    if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'})}
+  }catch(err){alert(err.message)}
+};
+$('addPgrGroup').onclick=()=>openPgrAddGroup();
+$('inventory').addEventListener('click',e=>{
+  const copy=e.target.closest('[data-copy-pgr-epi]'),add=e.target.closest('[data-add-pgr-group]');
+  if(copy){const source=groups.find(g=>String(g.id)===copy.dataset.copyPgrEpi);if(source)openPgrEpiCopy(source)}
+  if(add){const source=groups.find(g=>String(g.id)===add.dataset.addPgrGroup);if(source)openPgrAddGroup(source.sector)}
+});
 
 </script></body></html>
