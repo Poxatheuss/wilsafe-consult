@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.14</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gerador LTCAT completo | BMF V19.15</title><style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#163147;background:#f0f4f6}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dfe9ed;padding:22px max(25px,calc((100vw - 1100px)/2))}.sub{color:#627782;font-size:14px;line-height:1.55}h1{margin:0;font-size:25px;letter-spacing:-.5px}h2{font-size:17px;margin:0 0 12px}strong{font-weight:700}main{max-width:1110px;margin:25px auto 55px;padding:0 14px}.card{background:white;border:1px solid #dce5e8;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 2px 9px #17394a07}label{display:block;font-weight:700;font-size:13px;margin:12px 0 7px}input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid #bbcbd2;border-radius:9px;padding:10px 12px;font:14px Arial;color:#17394a;background:#fff;min-width:0}input[type=file]{padding:12px;background:#f9fbfc}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pill{color:#178372;font-size:12px;border:1px solid #c4e6db;border-radius:99px;padding:5px 9px;display:inline-block;font-weight:700;background:#f1faf7}button{background:#146d70;color:white;border:0;border-radius:9px;padding:13px 19px;font-size:14px;font-weight:700;cursor:pointer}button:hover{background:#115a5c}button:disabled{opacity:.55;cursor:not-allowed}button.secondary{background:#e8f2f2;color:#14595a}table{border-collapse:collapse;width:100%;font-size:12px;min-width:900px}td,th{padding:9px 7px;border-bottom:1px solid #e0e7eb;text-align:left;vertical-align:middle}th{background:#eff5f5}td input,td select{padding:7px!important;font-size:12px!important}.scroll{overflow:auto;max-height:520px;border:1px solid #e0e8eb;border-radius:9px}.status{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:12px;background:#eff4f5;white-space:pre-wrap;line-height:1.55}.status.good{background:#e7f7f0;color:#136645}.status.bad{background:#fff1ed;color:#a23821}.good{color:#22805f}.bad{color:#bc562f}#warn{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#855a18;margin-top:10px}footer{text-align:center;margin:30px;font-size:12px;color:#677d85}@media(max-width:650px){.grid,.grid.three{grid-template-columns:1fr}main{margin-top:14px}h1{font-size:20px}}
 
 /* Cadastro de abreviações de funções (sem alterar os quadros V18). */
@@ -21,7 +21,7 @@
 #bmf-hub-nav a.is-active,#bmf-hub-nav a[aria-current="page"]{background:#e1f5ea;color:#12523e}
 #bmf-hub-nav a:hover:not(.is-active){background:#ffffff20}
 @media(max-width:600px){#bmf-hub-nav{gap:7px;padding:9px 12px}#bmf-hub-nav .bmf-hub-brand{width:100%;font-size:13px}#bmf-hub-nav a{padding:7px 9px;font-size:12px}}
-</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.14 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
+</style></head><body><nav id="bmf-hub-nav" aria-label="Navegação de laudos"><span class="bmf-hub-brand">BMF · Geradores SST</span><div class="bmf-hub-links"><a href="./painel.html">Painel</a><a href="./index.html" class="is-active" aria-current="page">LTCAT</a><a href="./insalubridade/">Insalubridade</a><a href="./periculosidade/">Periculosidade</a><a href="./pca/">PCA</a><a href="./regras.html">Regras</a></div></nav><header><div class="pill">BMF · PREFEITURA DE SOROCABA</div><h1 style="margin-top:9px">Gerador completo de LTCAT <span style="color:#178372">Revisão V19.15 · Data: 22/12/2026 · GHE, súmulas e conferência do Excel</span></h1><div class="sub">Gera o laudo inteiro em Word com os quadros exclusivos do Word de biblioteca V18 anexado. O LTCAT aprovado fornece apenas a estrutura e formatação do restante do laudo. Compatível com modelos onde Métodos vem antes de EPI ou vice-versa.</div></header><main>
 <section class="card"><h2>1. Importar dados</h2><div class="grid"><div><label for="pgr">PGR da unidade (.docx)</label><input id="pgr" type="file" accept=".docx"></div><div><label for="excel">Relação individual de servidores — planilha do V18 (.xlsx)</label><input id="excel" type="file" accept=".xlsx"></div><div><label for="modelQuadros">WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável <strong style="color:#a33">(obrigatório)</strong></label><input id="modelQuadros" type="file" accept=".docx" required><div class="sub">ÚNICA origem dos quadros do item 10. Anexe aqui o Word realmente atualizado com os modelos de todas as funções. O LTCAT modelo incorporado é apenas a referência de layout e textos; nenhum quadro será aproveitado dele automaticamente.</div></div></div><p class="sub">O LTCAT modelo aprovado da EM Benedito Cleto já está incorporado e será utilizado automaticamente. O Word dos quadros atualizados é obrigatório e independente do LTCAT modelo. Se esse Word não contiver PEB I, PEB II ou qualquer outra função da planilha, o sistema mostrará a falta e BLOQUEARÁ a geração; não pegará quadros antigos de outra fonte.</p><div style="background:#f2f9f8;border:1px solid #cde6e2;border-radius:10px;padding:14px;margin:14px 0">
 <strong>Cadastro de abreviações da planilha de servidores</strong>
 <div class="sub" style="margin:5px 0 10px">Ex.: <b>Aux. Administrativo</b> → <b>Auxiliar Administrativo</b>. A substituição é por função completa, sem alterar outros cargos ou a lógica dos quadros V18.</div>
@@ -283,7 +283,24 @@ function chooseModel(row,models){const signature=roleSig(row.funcao,row.regime),
  return found.length===1?found[0]:{err:found.length?'ABREVIAÇÃO AMBÍGUA: '+found.map(v=>v.role).join(' / '):'FUNÇÃO/REGIME SEM QUADRO-MODELO'};
 }
 
-// V19.14 — ler a seção real de referências no corpo do PGR; nunca usar o sumário.
+// V19.15 — copiar toda a seção de referências do PGR, sem redação própria.
+const legalEmphasis=new Set(['b','bCs','i','iCs','u','strike','dstrike','vertAlign','caps','smallCaps']);
+function dadosParagrafoReferencia(p){
+ const runs=[];
+ for(const r of getEls(p,'r')){
+  // A imagem/caixa de texto não é um parágrafo de referências; imagens seguem a rotina existente.
+  let parent=r.parentNode,inside=false;
+  while(parent&&parent!==p){if(['p','drawing','pict','txbxContent'].includes(parent.localName)){inside=true;break}parent=parent.parentNode;}
+  if(inside||parent!==p)continue;
+  const parts=[...r.children].filter(x=>['t','tab','cr','noBreakHyphen','softHyphen','sym'].includes(x.localName)||(x.localName==='br'&&!['page','column'].includes(attr(x,'type'))));
+  if(!parts.length)continue;
+  const emphasis=[...(kids(r,'rPr')[0]?.children||[])].filter(x=>legalEmphasis.has(x.localName));
+  runs.push({parts,emphasis});
+ }
+ const numPr=kids(kids(p,'pPr')[0],'numPr')[0];
+ return {runs,list:!!numPr&&attr(kids(numPr,'numId')[0],'val')!=='0',
+  text:runs.flatMap(r=>r.parts).map(x=>x.localName==='t'?x.textContent:x.localName==='tab'?'\t':['br','cr'].includes(x.localName)?'\n':'').join('')};
+}
 function extrairReferenciasLegaisPGR(xml){
  const body=getEls(xml,'body')[0];if(!body)return [];
  const nodes=[...body.children],isHeading=n=>n.localName==='p'&&/^(?:\d+\s+)?REFERENCIAS LEGAIS(?:\s|$)/.test(token(pTxt(n)));
@@ -291,25 +308,18 @@ function extrairReferenciasLegaisPGR(xml){
  const list=[];
  for(const el of nodes.slice(start+1)){
   const t=token(pTxt(el)),style=token(attr(kids(kids(el,'pPr')[0],'pStyle')[0],'val'));
-  if(el.localName==='sectPr'||(el.localName==='p'&&(/^(?:\d+\s+)?(?:ASSINATURA|ENCERRAMENTO|ANEXOS|RELATORIO FOTOGRAFICO)\b/.test(t)||/^(?:TTULO|TITULO|HEADING)\s*1$/.test(style))))break;
-  if(el.localName==='p')list.push(el);else if(el.localName==='tbl')list.push(...getEls(el,'p'));
+  if(el.localName==='sectPr'||(el.localName==='p'&&(/^(?:\d+\s+)?(?:ASSINATURA(?: DO[S]? RESPONSAVEL(?:IS)?| DOS RESPONSAVEIS)?|ENCERRAMENTO|ANEXOS|RELATORIO FOTOGRAFICO)$/.test(t)||/^(?:TTULO|TITULO|HEADING)\s*1$/.test(style))))break;
+  const ps=el.localName==='p'?[el]:el.localName==='tbl'?getEls(el,'p'):[];
+  for(const p of ps){
+   const data=dadosParagrafoReferencia(p);
+   if(!data.text.trim()&&(getEls(p,'drawing').length||getEls(p,'pict').length||getEls(p,'sectPr').length))continue;
+   list.push(data);
+  }
  }
- const text=list.map(n=>pTxt(n).trim());
- const intro=text.findIndex(t=>/^AS SUMULAS DE ATRIBUICOES\b/.test(token(t)));
- const closing=text.findIndex((t,i)=>i>intro&&/^(?:A FUNDAMENTACAO LEGAL|AS LEGISLACOES ACIMA RELACIONADAS)\b/.test(token(t)));
- // Entre a abertura e o fechamento aprovados, conservar todos os atos, na ordem, sem limite.
- const first=intro>=0?intro+1:0,last=closing>=0?closing:text.length;
- const stripMarker=t=>t.replace(/^\s*[•●▪◦\uF0B7]\s*/u,'').trim();
- const reference=t=>/^(?:\d+\s+)?(?:LEI(?:S)?\b|DECRETO(?:S)?\b|RESOLUCAO\b|PORTARIA\b|INSTRUCAO NORMATIVA\b|CONSTITUICAO\b|EMENDA\b|NORMA\b|MEDIDA PROVISORIA\b|ATO\b)/.test(token(stripMarker(t)));
- if(intro>=0&&closing>=0)return text.slice(first,last).filter(Boolean).map(stripMarker).filter(Boolean);
- // Se faltarem os parágrafos padronizados, aceitar atos identificáveis da própria seção.
- const out=[];
- for(let i=first;i<last;i++){
-  const t=stripMarker(text[i]);if(!t)continue;
-  if(reference(t))out.push(t);
-  else if(out.length&&kids(kids(list[i],'pPr')[0],'numPr').length)out.push(t);
- }
- return out;
+ // Espaços de paginação anteriores às fotos não constituem conteúdo.
+ while(list.length&&!list.at(-1).text.trim())list.pop();
+ if(!list.some(x=>x.text.trim()))return [];
+ return list;
 }
 function readPGR(xml){const tables=allTables(xml);let unit={},ghe=[],profiles=[],issues=[];
  const ident=tables.find(t=>token(pTxt(t)).includes('MUNICIPIO DE SOROCABA')&&token(pTxt(t)).includes('CNAE')&&token(pTxt(t)).includes('ENDERECO'));
@@ -328,7 +338,7 @@ function readPGR(xml){const tables=allTables(xml);let unit={},ghe=[],profiles=[]
   if(p.funcao){p.ordemInventario=profiles.length+1;profiles.push(p);}
  }
  unit.name=unit.name.replace(/^\s*/,'').replace(/\s+/g,' ');
- unit.laws=extrairReferenciasLegaisPGR(xml);
+ unit.legalSection=extrairReferenciasLegaisPGR(xml);
   const measurements=[];
   for(const t of tables){if(!token(pTxt(t)).includes('NUMERO DE SERIE')||!token(pTxt(t)).includes('FABRICANTE'))continue;
     const rows=allRows(t).map(r=>kids(r,'tc').map(pTxt));
@@ -712,35 +722,47 @@ async function appendAnnexImages(xml,zip,issues){
 function updateLegalReferences(xml,pgr,issues){
  const body=getEls(xml,'body')[0];
  const heading=[...body.children].find(n=>n.localName==='p'&&token(pTxt(n)).includes('REFERENCIAS LEGAIS')&&token(pTxt(n)).includes('SUMULAS'));
- if(!heading){issues.push('Item 15: seção Referências Legais – Súmulas não localizada no modelo.');return}
- const paragraphs=[];
- for(let node=heading.nextElementSibling;node&&node.localName!=='sectPr';node=node.nextElementSibling){
-  if(node.localName!=='p')continue;
-  const t=pTxt(node);if(token(t).includes('ENCERRAMENTO'))break;
-  paragraphs.push(node);
+ if(!heading)throw Error('Item 15: seção Referências Legais – Súmulas não localizada no modelo.');
+ const close=matchHeading(body,'ENCERRAMENTO');
+ if(!close)throw Error('Item 15: não foi localizado o encerramento do LTCAT.');
+ const all=[...body.children],start=all.indexOf(heading),end=all.indexOf(close);
+ if(end<=start)throw Error('Item 15: ordem dos títulos inválida.');
+ const interval=all.slice(start+1,end);
+ // Preservar imagens e quebras de seção já existentes, substituindo apenas o bloco textual.
+ const isTextPar=n=>n.localName==='p'&&!getEls(n,'drawing').length&&!getEls(n,'pict').length&&!getEls(n,'sectPr').length;
+ const old=interval.filter(isTextPar);
+ const normal=old.find(n=>pTxt(n).trim()&&!kids(kids(n,'pPr')[0],'numPr').length);
+ const bullet=old.find(n=>pTxt(n).trim()&&kids(kids(n,'pPr')[0],'numPr').length);
+ const blank=old.find(n=>!pTxt(n).trim());
+ if(!normal||!bullet)throw Error('Item 15: não foi localizada a formatação de texto/lista do LTCAT aprovado.');
+ const source=pgr.unit.legalSection||[];
+ const anchor=interval.find(n=>!isTextPar(n))||close;
+ const newParas=[];
+ for(const data of source){
+  const sample=data.list?bullet:(!data.text.trim()&&blank?blank:normal);
+  const p=make(xml,'p'),pr=kids(sample,'pPr')[0];
+  if(pr)p.appendChild(pr.cloneNode(true));
+  // A fonte e o tamanho pertencem ao LTCAT: não importar tipos de letra ou estilos do PGR.
+  const sampleRun=getEls(sample,'r').find(r=>kids(r,'t').length)||getEls(normal,'r').find(r=>kids(r,'t').length);
+  const templateRPr=kids(sampleRun,'rPr')[0];
+  for(const src of data.runs){
+   const r=make(xml,'r'),rp=templateRPr?templateRPr.cloneNode(true):make(xml,'rPr');
+   // Ênfases do PGR são preservadas, sem tornar a lista inteira negritada por força do modelo.
+   for(const child of [...rp.children])if(legalEmphasis.has(child.localName))child.remove();
+   for(const prop of src.emphasis)rp.appendChild(xml.importNode(prop,true));
+   if(rp.children.length)r.appendChild(rp);
+   for(const part of src.parts)r.appendChild(xml.importNode(part,true));
+   p.appendChild(r);
+  }
+  if(dadosParagrafoReferencia(p).text!==data.text)throw Error('Item 15: falha na conferência literal dos parágrafos importados.');
+  newParas.push(p);
  }
- const intro=paragraphs.find(n=>token(pTxt(n)).startsWith('AS SUMULAS DE ATRIBUICOES'));
- const closing=paragraphs.find(n=>token(pTxt(n)).startsWith('A FUNDAMENTACAO LEGAL')||token(pTxt(n)).startsWith('AS LEGISLACOES ACIMA RELACIONADAS'));
- const items=paragraphs.filter(n=>/^\s*Lei Municipal n[ºo°.]/i.test(pTxt(n)));
- const opening='As súmulas de atribuições e as descrições das atividades consideradas neste documento técnico (vide item 8) têm como base de referência as legislações municipais que regulamentam os cargos e funções da Prefeitura Municipal de Sorocaba, especialmente:';
- const ending='A fundamentação legal acima descrita constitui a base documental para a identificação das atribuições dos respectivos cargos e funções, servindo de referência às atividades e condições de trabalho apresentadas neste documento.';
- if(intro)setP(intro,opening);else issues.push('Item 15: parágrafo introdutório não encontrado no modelo; texto original preservado para conferência.');
- if(closing)setP(closing,ending);else issues.push('Item 15: parágrafo conclusivo não encontrado no modelo; texto original preservado para conferência.');
- if(!items.length){issues.push('Item 15: lista de leis não localizada no modelo; conferir manualmente.');return}
- // A lista legal é a do próprio PGR, mantendo redação, pontuação e ordem, sem extrair leis das súmulas ou da biblioteca.
- const laws=pgr.unit.laws||[];
- if(!laws.length){setP(items[0],'[CONFERIR: referências legais não identificadas no PGR desta unidade.]');for(const n of items.slice(1))n.remove();issues.push('ATENÇÃO ITEM 15: o PGR não trouxe lista de referências legais; leis antigas do modelo removidas para evitar inconsistência.');return}
- const sample=items[0].cloneNode(true);const updated=[];
- for(let i=0;i<laws.length;i++){
-  let node=items[i];
-  if(!node){node=sample.cloneNode(true);updated[updated.length-1].parentNode.insertBefore(node,updated[updated.length-1].nextSibling)}
-  // Usar a mesma formatação de lista do LTCAT aprovado, nunca a do PGR.
-  const formatted=sample.cloneNode(true);node.parentNode.replaceChild(formatted,node);node=formatted;
-  setP(node,laws[i]);updated.push(node);
- }
- for(const n of items.slice(laws.length))n.remove();
- issues.push('Item 15: '+laws.length+' referência(s) legal(is) transcrita(s) exatamente do PGR; ver item 8 para as súmulas.');
+ for(const n of old)n.remove();
+ for(const p of newParas)body.insertBefore(p,anchor);
+ if(!source.length){issues.push('ATENÇÃO ITEM 15: seção de referências legais não identificada no PGR; nenhum texto ou lei do modelo foi reutilizado.');return}
+ issues.push('Item 15: seção completa transcrita literalmente do PGR, incluindo abertura, lista e fechamento; '+source.filter(p=>p.text.trim()).length+' parágrafo(s) conferido(s).');
 }
+
 function makeTOC(xml){const body=getEls(xml,'body')[0];let sdt=[...body.children].find(x=>x.localName==='sdt'&&/Sumário|Sumario/.test(pTxt(x)));if(!sdt)return false;
  const content=getEls(sdt,'sdtContent')[0];if(!content)return false;
  for(const item of [...content.children])item.remove();content.appendChild(newParagraph(xml,'Sumário',{bold:true,size:14}));
@@ -1121,7 +1143,7 @@ $('modelQuadros').addEventListener('change',()=>{ST.libModels=new Map();$('revie
 $('read').addEventListener('click',async()=>{try{$('review').hidden=true;ST.pgr=null;ST.rows=[];setStatus('Lendo PGR e planilha...');const pgrfile=$('pgr').files[0],excelfile=$('excel').files[0];if(!pgrfile||!excelfile)throw Error('Selecione o PGR e a planilha dos servidores (Excel da V18).');const libFile=$('modelQuadros').files[0];if(!libFile)throw Error('Selecione o WORD dos quadros atualizados (.docx) — biblioteca V18 atualizável. É desse Word que sairão os quadros.');const bZip=await JSZip.loadAsync(await bytesFromInput('modelQuadros'));const bPart=bZip.file('word/document.xml');if(!bPart)throw Error('O Word dos quadros atualizados não possui word/document.xml.');const loadedModels=findModels(parse(await bPart.async('string')));if(!loadedModels.size)throw Error('Não encontrei quadros individuais no WORD dos quadros atualizados. Ele deve conter a tabela CARGO / NOME / MATRÍCULA, conforme o V18.');const pgrzip=await JSZip.loadAsync(await bytesFromInput('pgr'));ST.pgr=readPGR(parse(await pgrzip.file('word/document.xml').async('string')));const x=await parseExcel(await bytesFromInput('excel'));ST.rows=x.rows;applyAliasesToRows(ST.rows);ST.xlsName=x.sheet;ST.libModels=loadedModels;ST.warnings=['Biblioteca carregada: '+libFile.name+' — '+loadedModels.size+' tipos de quadros. Fonte exclusiva dos quadros individuais.'];
  const sumulasQA=conferirSumulasGHE(ST.pgr);if(sumulasQA.erros.length)ST.warnings.push('ITEM 8: '+sumulasQA.erros.length+' função(ões) do GHE sem vinculação inequívoca aos quadros de inventário. A geração ficará bloqueada até conferência.');
  if(x.pendencias.length)ST.warnings.push('PLANILHA: '+x.pendencias.length+' linha(s) incompleta(s), identificadas pelo número da linha do Excel. Corrija na tabela antes de gerar.');
- if(!ST.pgr.unit.laws.length)ST.warnings.push('ITEM 15: nenhuma referência legal localizada na seção de referências do PGR; conferir antes da emissão.');
+ if(!ST.pgr.unit.legalSection.length)ST.warnings.push('ITEM 15: seção de referências legais não localizada no PGR; conferir antes da emissão.');
  $('nome').value=ST.pgr.unit.name;
  const fts=Object.keys(pgrzip.files).filter(f=>/^word\/footer\d*\.xml$/.test(f));let art='';for(const f of fts){let o=parse(await pgrzip.file(f).async('string'));const m=pTxt(o).match(/ART\s*:\s*(\d{10,16})/i);if(m){art=m[1];break}}ST.pgr.unit.art=art;
  $('endereco').value=ST.pgr.unit.address;$('bairro').value=ST.pgr.unit.bairro;$('cidade').value=ST.pgr.unit.city;
@@ -1131,7 +1153,7 @@ $('read').addEventListener('click',async()=>{try{$('review').hidden=true;ST.pgr=
  const missingGheRoles=ST.rows.filter(r=>condition(r.condicao)!=='IGNORAR'&&!getGhe(r,ST.pgr));
  if(missingGheRoles.length)ST.warnings.push(`${missingGheRoles.length} servidor(es) com função sem correspondência no GHE; revisar lotação e função na planilha.`);
  if(ST.rows.length>0){const locs=new Set(ST.rows.map(r=>r.local||''));if(!token(excelfile.name).includes('BENEDITO')&&ST.rows.length>0)ST.warnings.push('Conferir se a planilha de servidores pertence à mesma unidade do PGR selecionado.');}
- redraw();$('review').hidden=false;const faltas=validarBiblioteca();setStatus('Dados importados. Item 15: '+ST.pgr.unit.laws.length+' referência(s) legal(is) do PGR. '+(faltas.invalid.length?`Faltam ${faltas.invalid.length} quadros no Word anexado, geração bloqueada. Confira abaixo.`:'Todos os quadros foram localizados no Word anexado. Confira as informações.')+(ST.warnings.length?'\nAVISOS: '+ST.warnings.join(' | '):''),faltas.invalid.length?'bad':'good');
+ redraw();$('review').hidden=false;const faltas=validarBiblioteca();setStatus('Dados importados. Item 15: '+ST.pgr.unit.legalSection.filter(p=>p.text.trim()).length+' parágrafo(s) da seção de referências do PGR. '+(faltas.invalid.length?`Faltam ${faltas.invalid.length} quadros no Word anexado, geração bloqueada. Confira abaixo.`:'Todos os quadros foram localizados no Word anexado. Confira as informações.')+(ST.warnings.length?'\nAVISOS: '+ST.warnings.join(' | '):''),faltas.invalid.length?'bad':'good');
  }catch(e){setStatus('ERRO: '+e.message,'bad');console.error(e)}});
 $('generate').addEventListener('click',async()=>{try{if(!ST.pgr||!ST.rows.length)throw Error('Importe os dados antes de gerar.');if(!$('modelQuadros').files[0])throw Error('Anexe o Word dos quadros atualizados.');const v=validarBiblioteca();if(v.invalid.length)throw Error('Faltam '+v.invalid.length+' quadros na biblioteca Word atualizada. Complete o Word e clique em Ler PGR novamente antes de gerar.');if(v.pendencias.length)throw Error('A planilha contém servidores incompletos:\n'+v.pendencias.join('\n'));const gheQa=conferirSumulasGHE(ST.pgr);if(gheQa.erros.length)throw Error('Item 8 — divergências GHE/inventário:\n'+gheQa.erros.join('\n'));setStatus('Montando o LTCAT completo em Word...');$('generate').disabled=true;
  let result=await generateFull(ST);setStatus(`Arquivo Word gerado: ${result.processed} quadros individuais, ${result.missing} não avaliados, ${result.skipped} sem quadro. Confira os avisos abaixo.`,result.skipped?'bad':'good');$('warn').textContent=result.issues.length?'REVISÃO NECESSÁRIA:\n• '+result.issues.slice(0,50).join('\n• '):'Após abrir no Word, atualize o sumário (Ctrl+A, F9).';
